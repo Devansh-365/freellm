@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-05
+
+Free tiers only. An audit of every provider in December 2026 found that
+GitHub Models, Mistral and Cerebras no longer offer a free API tier, and
+that most of the NVIDIA NIM, Gemini and Cloudflare model IDs had been
+retired or renamed upstream. This release removes those three providers,
+replaces or drops the dead models, and corrects the README's capacity and
+privacy claims. It is a major version because removed providers, env vars
+and model IDs stop working: requests for them now return 400
+`model_not_supported`.
+
 ### Added
 
 - **Dashboard sign-in** ([#2](https://github.com/Devansh-365/freellm/issues/2)).
@@ -1373,4 +1384,5 @@ real-time dashboard.
 - MIT license
 - Architecture refactor plan in `docs/superpowers/plans/`
 
+[2.0.0]: https://github.com/devansh-365/freellm/releases/tag/v2.0.0
 [1.0.0]: https://github.com/devansh-365/freellm/releases/tag/v1.0.0
