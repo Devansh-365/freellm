@@ -42,7 +42,7 @@ Constraints: no database, everything in process memory, OpenAI-compatible surfac
 ### Neutral
 
 - `TrainingPolicy` keeps the `configurable` value even though no shipped provider uses it now.
-- Privacy labels of the remaining providers are unchanged. The audit found NVIDIA's trial terms allow training on content, which contradicts NIM's `no-training` label; that is a separate decision.
+- NVIDIA NIM's privacy label moves from `no-training` to `free-tier-trains`, because NVIDIA's API Trial Terms (section 3.3) allow training on de-identified content. `X-FreeLLM-Privacy: no-training` requests now route only to Groq, Cloudflare and Ollama.
 
 ## Alternatives Considered
 

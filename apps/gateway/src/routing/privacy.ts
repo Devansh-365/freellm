@@ -59,11 +59,11 @@ export const PROVIDER_PRIVACY: Record<string, ProviderPrivacy> = {
     note: "Gemini free tier may use prompts to improve Google products; paid tier does not.",
   },
   nim: {
-    policy: "no-training",
+    policy: "free-tier-trains",
     source_url:
-      "https://www.nvidia.com/en-us/agreements/cloud-services/service-specific-terms-for-nvidia-nim/",
-    last_verified: "2026-04-09",
-    note: "NVIDIA NIM service terms exclude training on customer inference data.",
+      "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf",
+    last_verified: "2026-12-05",
+    note: "NVIDIA API Trial Terms (section 3.3) let NVIDIA use de-identified user and generated content to improve its products, including AI models. The old service-specific terms covered the paid service, not the free trial.",
   },
   cloudflare: {
     policy: "no-training",

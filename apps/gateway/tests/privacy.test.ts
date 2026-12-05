@@ -64,6 +64,11 @@ describe("providerSatisfiesPrivacy", () => {
     expect(providerSatisfiesPrivacy("gemini", "no-training")).toBe(false);
   });
 
+  it("no-training blocks nim (trial terms allow training on content)", () => {
+    expect(PROVIDER_PRIVACY.nim?.policy).toBe("free-tier-trains");
+    expect(providerSatisfiesPrivacy("nim", "no-training")).toBe(false);
+  });
+
   it("no-training does not accept the configurable policy (operator must opt out)", () => {
     expect(policiesAllowedBy("no-training").has("configurable")).toBe(false);
   });
