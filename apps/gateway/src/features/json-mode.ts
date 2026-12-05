@@ -14,7 +14,7 @@ import type { ChatCompletionRequest, ChatCompletionResponse } from "../types.js"
  *
  * Currently the only translation is NIM-specific:
  *   response_format: { type: "json_schema", json_schema: { schema: ... } }
- *   -> nvext: { guided_json: <schema> }   (response_format removed)
+ *   -> guided_json: <schema>   (top-level; response_format removed)
  *
  * For every other provider the request is returned unchanged.
  */
@@ -29,7 +29,7 @@ export function translateRequestForProvider(
   ) {
     const schema = request.response_format.json_schema.schema;
     const translated = { ...request } as unknown as Record<string, unknown>;
-    translated.nvext = { guided_json: schema };
+    translated.guided_json = schema;
     (translated as Partial<ChatCompletionRequest>).response_format = undefined;
     return translated as unknown as ChatCompletionRequest;
   }

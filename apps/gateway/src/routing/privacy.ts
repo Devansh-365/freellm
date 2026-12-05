@@ -25,7 +25,7 @@ export type TrainingPolicy =
   | "no-training"
   /** Provider trains on free-tier requests (e.g. Gemini free). */
   | "free-tier-trains"
-  /** Operator must opt out per their own terms (e.g. Mistral workspace setting). */
+  /** Operator must opt out per the provider's own terms (e.g. a workspace setting). */
   | "configurable"
   /** Local / self-hosted model, no upstream data leaves the machine. */
   | "local";
@@ -58,18 +58,6 @@ export const PROVIDER_PRIVACY: Record<string, ProviderPrivacy> = {
     last_verified: "2026-04-09",
     note: "Gemini free tier may use prompts to improve Google products; paid tier does not.",
   },
-  mistral: {
-    policy: "configurable",
-    source_url: "https://mistral.ai/terms/",
-    last_verified: "2026-04-09",
-    note: "Mistral La Plateforme lets workspace admins opt out of training data use.",
-  },
-  cerebras: {
-    policy: "no-training",
-    source_url: "https://www.cerebras.net/privacy-policy/",
-    last_verified: "2026-04-09",
-    note: "Cerebras Inference terms exclude training on customer prompts.",
-  },
   nim: {
     policy: "no-training",
     source_url:
@@ -82,12 +70,6 @@ export const PROVIDER_PRIVACY: Record<string, ProviderPrivacy> = {
     source_url: "https://developers.cloudflare.com/workers-ai/privacy/",
     last_verified: "2026-04-13",
     note: "Cloudflare Workers AI privacy docs state inputs and outputs are not used for training.",
-  },
-  github: {
-    policy: "no-training",
-    source_url: "https://docs.github.com/en/github-models/responsible-use-of-github-models",
-    last_verified: "2026-04-13",
-    note: "GitHub Models responsible-use docs exclude prompts and completions from training.",
   },
   ollama: {
     policy: "local",

@@ -1,10 +1,7 @@
 import { FAST_PRIORITY, SMART_PRIORITY } from "../config.js";
-import { CerebrasProvider } from "../providers/cerebras.js";
 import { CloudflareProvider } from "../providers/cloudflare.js";
 import { GeminiProvider } from "../providers/gemini.js";
-import { GitHubModelsProvider } from "../providers/github.js";
 import { GroqProvider } from "../providers/groq.js";
-import { MistralProvider } from "../providers/mistral.js";
 import { NimProvider } from "../providers/nim.js";
 import { OllamaProvider } from "../providers/ollama.js";
 import type { ProviderAdapter } from "../providers/types.js";
@@ -30,11 +27,8 @@ export class ProviderRegistry {
     this.providers = [
       new GroqProvider(),
       new GeminiProvider(),
-      new MistralProvider(),
-      new CerebrasProvider(),
       new NimProvider(),
       new CloudflareProvider(),
-      new GitHubModelsProvider(),
       new OllamaProvider(),
     ];
   }

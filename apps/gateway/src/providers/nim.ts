@@ -5,15 +5,15 @@ import { BaseProvider, parseApiKeys } from "./base.js";
 /**
  * NVIDIA NIM OpenAI-compatibility adapter.
  *
- * NIM's OpenAI-compat endpoint does not support the standard
- * `response_format: { type: "json_schema" }` field. Sending it is
- * silently ignored, so structured-output requests produce unstructured
- * text. NIM instead expects the JSON Schema to arrive as
- * `nvext.guided_json` in the request body.
+ * NIM's hosted endpoint takes JSON Schema structured output as a
+ * top-level `guided_json` field. The older `nvext: { guided_json }`
+ * shape is rejected with 400 "unknown field `guided_json`" by the
+ * current Nemotron 3.x models (reported in NVIDIA/auto-ontology#440,
+ * November 2026), and NVIDIA's own client moved to the top-level field.
  *
  * This adapter translates:
  *   response_format.type === "json_schema"
- *     -> nvext: { guided_json: <schema> }  (response_format removed)
+ *     -> guided_json: <schema>  (response_format removed)
  *
  * `response_format.type === "json_object"` is left as-is because NIM
  * accepts it natively (though enforcement is weak).
@@ -29,54 +29,37 @@ export class NimProvider extends BaseProvider {
     return process.env.NIM_BASE_URL ?? "https://integrate.api.nvidia.com/v1";
   }
 
+  // NVIDIA retired every Llama, DeepSeek and Mixtral model on the hosted
+  // API during 2026 (410 Gone with EOL dates, or 404). These IDs were
+  // live on 2026-12-05 per integrate.api.nvidia.com/v1/models. Hosted
+  // models tend to last 3-6 months, so re-check this list each release.
   readonly models: ModelObject[] = [
     {
-      id: "nim/meta/llama-3.3-70b-instruct",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "nim",
-    },
-    {
-      id: "nim/meta/llama-3.1-405b-instruct",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "nim",
-    },
-    {
-      id: "nim/meta/llama-3.1-70b-instruct",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "nim",
-    },
-    {
-      id: "nim/meta/llama-3.1-8b-instruct",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "nim",
-    },
-    {
-      id: "nim/nvidia/llama-3.1-nemotron-70b-instruct",
+      id: "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
       object: "model",
       created: 1700000000,
       owned_by: "nvidia",
       provider: "nim",
     },
     {
-      id: "nim/mistralai/mixtral-8x22b-instruct-v0.1",
+      id: "nim/nvidia/nemotron-3-ultra-550b-a55b",
       object: "model",
       created: 1700000000,
-      owned_by: "mistral",
+      owned_by: "nvidia",
       provider: "nim",
     },
     {
-      id: "nim/deepseek-ai/deepseek-r1",
+      id: "nim/moonshotai/kimi-k3.1-pro",
       object: "model",
       created: 1700000000,
-      owned_by: "deepseek",
+      owned_by: "moonshotai",
+      provider: "nim",
+    },
+    {
+      id: "nim/z-ai/glm-5.3-flash",
+      object: "model",
+      created: 1700000000,
+      owned_by: "z-ai",
       provider: "nim",
     },
   ];
@@ -87,9 +70,7 @@ export class NimProvider extends BaseProvider {
 
   /**
    * Translate `response_format: { type: "json_schema" }` into NIM's
-   * proprietary `nvext.guided_json` field. NIM silently ignores the
-   * standard json_schema format, so without this translation callers
-   * get unstructured text instead of valid JSON.
+   * top-level `guided_json` field. See the class comment for why.
    */
   protected override mapRequest(request: ChatCompletionRequest): ChatCompletionRequest {
     const mapped = super.mapRequest(request);

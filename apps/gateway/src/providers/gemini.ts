@@ -7,23 +7,21 @@ import { BaseProvider, parseApiKeys } from "./base.js";
  * Three non-obvious translations live here because Google's OpenAI-compat
  * endpoint does not quite match the OpenAI Chat Completions contract:
  *
- * 1. **Reasoning models eat the output budget.** Gemini 2.5 Flash and
- *    Gemini 2.5 Pro are reasoning models. By default they spend the
- *    majority of `max_tokens` on internal thinking before producing
- *    visible output, which leaves callers with 30-150 tokens no matter
- *    how large they set the cap. We inject a per-model
- *    `reasoning_effort` default that keeps thinking from starving the
- *    visible response. Callers that explicitly send a value keep it.
+ * 1. **Reasoning models eat the output budget.** Every current Gemini
+ *    model thinks before answering, and a high default effort spends
+ *    most of `max_tokens` on internal reasoning. We inject a per-model
+ *    `reasoning_effort` default so thinking does not starve the visible
+ *    response. Callers that explicitly send a value keep it.
  *
- *    Per-model defaults (empirically derived against the live API):
- *      - gemini-2.5-flash -> "none"  (2.5 Flash accepts zero thinking
- *                                      budget and returns the full
- *                                      requested output)
- *      - gemini-2.5-pro   -> "low"   (2.5 Pro rejects "none" with a
- *                                      400 "Budget 0 is invalid. This
- *                                      model only works in thinking
- *                                      mode." "low" is the minimum
- *                                      Google accepts for this model.)
+ *    Per-model defaults (Gemini docs, December 2026):
+ *      - gemini-3.5-flash-lite -> omitted. Flash-Lite already defaults
+ *                                 to minimal thinking. Gemini 3+ models
+ *                                 reject "none" with a 400 ("Reasoning
+ *                                 cannot be turned off"), and the
+ *                                 OpenAI-compat layer documents no
+ *                                 mapping for "minimal", so we send
+ *                                 nothing.
+ *      - gemini-4-hydrogen     -> "low". Hydrogen defaults to "high".
  *
  * 2. **Exactly one of `max_tokens` / `max_completion_tokens`.** Gemini's
  *    OpenAI-compat endpoint returns a 400 "max_tokens and
@@ -34,10 +32,11 @@ import { BaseProvider, parseApiKeys } from "./base.js";
  *    original. If the caller sent both, prefer the explicit
  *    `max_completion_tokens` and drop the other.
  *
- * 3. **Deprecated 2.0 models removed from the catalog.** Google
- *    returned 404 "This model models/gemini-2.0-flash is no longer
- *    available to new users" for both 2.0-flash and 2.0-flash-lite,
- *    so the catalog only exposes the 2.5 family.
+ * 3. **Deprecated models removed from the catalog.** Google retired
+ *    the 2.0 family, then deprecated gemini-2.5-flash and gemini-2.5-pro
+ *    on 2026-12-01 (requests now silently route to gemini-3.5-flash-lite
+ *    and gemini-3.8-flash). The catalog exposes the free-tier models
+ *    Google recommends as their replacements.
  *
  * Everything else flows through the base mapRequest untouched.
  */
@@ -52,7 +51,7 @@ export class GeminiProvider extends BaseProvider {
 
   readonly models: ModelObject[] = [
     {
-      id: "gemini/gemini-2.5-flash",
+      id: "gemini/gemini-3.5-flash-lite",
       object: "model",
       created: 1700000000,
       owned_by: "google",
@@ -60,7 +59,7 @@ export class GeminiProvider extends BaseProvider {
       supportsVision: true,
     },
     {
-      id: "gemini/gemini-2.5-pro",
+      id: "gemini/gemini-4-hydrogen",
       object: "model",
       created: 1700000000,
       owned_by: "google",
@@ -78,9 +77,10 @@ export class GeminiProvider extends BaseProvider {
 
     // Per-model reasoning_effort default. The base mapRequest already
     // stripped the "gemini/" prefix so `mapped.model` is the raw model
-    // id Gemini expects ("gemini-2.5-flash", "gemini-2.5-pro", etc.).
+    // id Gemini expects ("gemini-3.5-flash-lite", "gemini-4-hydrogen").
     if (mapped.reasoning_effort === undefined) {
-      mapped.reasoning_effort = defaultReasoningEffortFor(mapped.model);
+      const effort = defaultReasoningEffortFor(mapped.model);
+      if (effort !== undefined) mapped.reasoning_effort = effort;
     }
 
     // Normalize the output budget to max_completion_tokens only.
@@ -102,17 +102,16 @@ export class GeminiProvider extends BaseProvider {
 
 /**
  * Exported for tests. Returns the default reasoning effort Gemini
- * should receive when the caller did not set one. Falls back to "low"
- * for unknown model ids as a conservative default that is accepted by
- * every current Gemini model.
+ * should receive when the caller did not set one, or `undefined` to
+ * leave the field off the request. Never returns "none": Gemini 3 and
+ * later reject it with a 400.
  */
-export function defaultReasoningEffortFor(modelId: string): "none" | "low" | "medium" | "high" {
-  // 2.5 Pro requires a non-zero thinking budget, so the smallest value
-  // it will accept is "low". Falling below that returns 400.
-  if (modelId.includes("2.5-pro")) return "low";
-  // 2.5 Flash accepts "none" and returns the full requested output.
-  if (modelId.includes("2.5-flash")) return "none";
-  // Any future reasoning model: "low" is the safe conservative choice
-  // because every Gemini reasoning model accepts at least "low".
+export function defaultReasoningEffortFor(modelId: string): "low" | undefined {
+  // Flash-Lite already defaults to minimal thinking, which is what we
+  // want. Sending nothing is the only value the compat layer is
+  // documented to accept for that level.
+  if (modelId.includes("flash-lite")) return undefined;
+  // Everything else (Hydrogen, Flash): "low" keeps thinking short and
+  // is accepted by every current Gemini model.
   return "low";
 }

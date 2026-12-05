@@ -70,8 +70,8 @@ export class GatewayRouter {
     }
 
     // Exclude providers that can't handle tool-calling when the request
-    // contains tools. Without this Cerebras (and similar providers) return
-    // 400 and cause a retry cascade on every tool-use request.
+    // contains tools. Without this, a provider that rejects tools returns
+    // 400 and causes a retry cascade on every tool-use request.
     if (requiresTools) {
       for (const p of this.registry.getAll()) {
         if (!p.supportsTools) effectiveExcluded.add(p.id);
@@ -160,6 +160,22 @@ export class GatewayRouter {
     const privacy: PrivacyRequest = options.privacy ?? "any";
     const requiresVision = hasImageContent(request);
     assertStrictModeAllowed(request.model, strict);
+
+    // Fail fast on a model no provider in the catalog serves (a typo, or
+    // an ID from a provider or model that has since been removed).
+    // Without this the loop below finds no candidate and reports
+    // "all providers exhausted" with a retry hint, so clients would
+    // retry a request that can never succeed.
+    if (
+      !META_MODELS.has(request.model) &&
+      !this.registry.getAll().some((p) => p.models.some((m) => m.id === request.model))
+    ) {
+      throw freellmError({
+        code: "model_not_supported",
+        message: `Unknown model "${request.model}". GET /v1/models lists the available models.`,
+        requested_model: request.model,
+      });
+    }
 
     // Fail fast when a specific non-vision model is requested with image content.
     // Meta-models (free, free-smart, free-fast) handle vision by routing to a

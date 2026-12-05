@@ -69,8 +69,8 @@ async function readBodySafely(response: Response): Promise<string> {
 
 /**
  * Pull code-like and message-like strings out of the common upstream error
- * shapes: OpenAI-style `{ error: { code, type, message } }`, Mistral-style
- * top-level `{ type, message }`, and Gemini's array-wrapped
+ * shapes: OpenAI-style `{ error: { code, type, message } }`, a top-level
+ * `{ type, message }`, and Gemini's array-wrapped
  * `[{ error: { status, message } }]`. Non-JSON bodies are treated as a
  * single message.
  */

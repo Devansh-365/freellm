@@ -50,9 +50,8 @@ body:
       options:
         - Groq
         - Gemini
-        - Mistral
-        - Cerebras
         - NVIDIA NIM
+        - Cloudflare Workers AI
         - Ollama
         - Not applicable
         - Don't know
@@ -61,7 +60,7 @@ body:
     id: model
     attributes:
       label: Model used
-      description: The exact model string you sent (e.g. `free-fast`, `groq/openai/gpt-oss-120b`, `nim/meta/llama-3.3-70b-instruct`)
+      description: The exact model string you sent (e.g. `free-fast`, `groq/openai/gpt-oss-120b`, `nim/nvidia/nemotron-3.5-lightning-30b-a3b`)
       placeholder: free-fast
     validations:
       required: true

@@ -104,12 +104,9 @@ beforeAll(async () => {
   for (const k of [
     "GROQ_API_KEY",
     "GEMINI_API_KEY",
-    "MISTRAL_API_KEY",
-    "CEREBRAS_API_KEY",
-    "NIM_API_KEY",
+    "NVIDIA_NIM_API_KEY",
     "CLOUDFLARE_ACCOUNT_ID",
     "CLOUDFLARE_API_KEY",
-    "GITHUB_MODELS_API_KEY",
     "FREELLM_API_KEY",
   ]) {
     delete process.env[k];
@@ -226,13 +223,13 @@ describe("E2E: strict mode enforcement", () => {
 
 describe("E2E: actionable 429 bodies", () => {
   it("returns enriched 429 with retry advice when no providers are configured", async () => {
-    // We need a fresh app where Ollama isn't configured. Easiest path: hit the
-    // running app with a model no provider serves — that triggers the
+    // Groq is in the catalog but has no key in this suite, so a direct
+    // Groq model finds no candidate provider. That triggers the
     // AllProvidersExhaustedError code path with no attempted providers.
     const res = await request(app)
       .post("/v1/chat/completions")
       .send({
-        model: "definitely-not-a-real-model/xyz",
+        model: "groq/openai/gpt-oss-120b",
         messages: [{ role: "user", content: "boom" }],
       });
 
@@ -245,6 +242,27 @@ describe("E2E: actionable 429 bodies", () => {
     expect(res.body.error).toHaveProperty("suggestions");
     expect(Array.isArray(res.body.error.providers)).toBe(true);
     expect(Array.isArray(res.body.error.suggestions)).toBe(true);
+  });
+
+  it("returns 400 model_not_supported for a model no provider serves, without calling upstream", async () => {
+    const before = upstream.hits.count;
+    for (const model of [
+      "definitely-not-a-real-model/xyz",
+      // IDs from providers and models removed when their free tier ended.
+      "mistral/mistral-small-latest",
+      "cerebras/gpt-oss-120b",
+      "github/openai/gpt-4o-mini",
+      "gemini/gemini-2.5-flash",
+      "nim/meta/llama-3.3-70b-instruct",
+    ]) {
+      const res = await request(app)
+        .post("/v1/chat/completions")
+        .send({ model, messages: [{ role: "user", content: "hi" }] });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe("model_not_supported");
+      expect(res.body.error.message).toContain(model);
+    }
+    expect(upstream.hits.count).toBe(before);
   });
 
   it("includes provider hints in the 429 body when a single provider 429s in non-strict mode", async () => {

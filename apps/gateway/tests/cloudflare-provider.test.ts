@@ -133,9 +133,9 @@ describe("CloudflareProvider.mapRequest", () => {
 });
 
 describe("CloudflareProvider catalog", () => {
-  it("has exactly 6 models and every entry is tagged with provider 'cloudflare'", () => {
+  it("has exactly 3 models and every entry is tagged with provider 'cloudflare'", () => {
     const models = new CloudflareProvider().models;
-    expect(models).toHaveLength(6);
+    expect(models).toHaveLength(3);
     for (const m of models) {
       expect(m.provider).toBe("cloudflare");
     }

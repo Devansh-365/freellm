@@ -1,26 +1,8 @@
 /** Provider IDs ordered by speed (lowest latency first). */
-export const FAST_PRIORITY = [
-  "groq",
-  "cerebras",
-  "cloudflare",
-  "gemini",
-  "nim",
-  "github",
-  "mistral",
-  "ollama",
-] as const;
+export const FAST_PRIORITY = ["groq", "cloudflare", "gemini", "nim", "ollama"] as const;
 
 /** Provider IDs ordered by intelligence (most capable first). */
-export const SMART_PRIORITY = [
-  "gemini",
-  "github",
-  "nim",
-  "groq",
-  "cloudflare",
-  "mistral",
-  "cerebras",
-  "ollama",
-] as const;
+export const SMART_PRIORITY = ["gemini", "nim", "groq", "cloudflare", "ollama"] as const;
 
 /** The set of meta-model names that trigger multi-provider routing. */
 export const META_MODELS = new Set(["free", "free-fast", "free-smart"]);
@@ -28,12 +10,9 @@ export const META_MODELS = new Set(["free", "free-fast", "free-smart"]);
 /** Default concrete model to use per provider when a meta-model is requested. */
 export const DEFAULT_MODELS: Record<string, string> = {
   groq: "openai/gpt-oss-120b",
-  gemini: "gemini-2.5-flash",
-  mistral: "mistral-small-latest",
-  cerebras: "gpt-oss-120b",
-  nim: "meta/llama-3.3-70b-instruct",
+  gemini: "gemini-3.5-flash-lite",
+  nim: "nvidia/nemotron-3.5-lightning-30b-a3b",
   cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  github: "openai/gpt-4o-mini",
   ollama: "llama3",
 };
 

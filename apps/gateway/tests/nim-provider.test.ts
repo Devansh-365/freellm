@@ -3,9 +3,11 @@
  *
  * These do not hit the real NIM API. They call the protected
  * mapRequest method directly (via a tiny subclass that exposes it) and
- * assert the output shape. The key behavior under test: NIM does not
- * support response_format.type === "json_schema", so the adapter must
- * rewrite it into nvext.guided_json and remove response_format.
+ * assert the output shape. The key behavior under test: NIM takes JSON
+ * Schema structured output as a top-level guided_json field, so the
+ * adapter must rewrite response_format.type === "json_schema" into it
+ * and remove response_format. The older nvext.guided_json shape is
+ * rejected by current hosted models and must not be sent.
  */
 import { describe, expect, it } from "vitest";
 import { NimProvider } from "../src/providers/nim.js";
@@ -24,7 +26,7 @@ function nim() {
 
 function baseRequest(overrides: Partial<ChatCompletionRequest> = {}): ChatCompletionRequest {
   return {
-    model: "nim/meta/llama-3.3-70b-instruct",
+    model: "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
     messages: [{ role: "user", content: "hi" }],
     ...overrides,
   };
@@ -40,7 +42,7 @@ const sampleSchema = {
 };
 
 describe("NimProvider.mapRequest json_schema translation", () => {
-  it("translates json_schema into nvext.guided_json and removes response_format", () => {
+  it("translates json_schema into top-level guided_json and removes response_format", () => {
     const mapped = nim().exposeMapRequest(
       baseRequest({
         response_format: {
@@ -49,9 +51,8 @@ describe("NimProvider.mapRequest json_schema translation", () => {
         },
       }),
     );
-    expect((mapped as Record<string, unknown>).nvext).toEqual({
-      guided_json: sampleSchema,
-    });
+    expect((mapped as Record<string, unknown>).guided_json).toEqual(sampleSchema);
+    expect((mapped as Record<string, unknown>).nvext).toBeUndefined();
     expect(mapped.response_format).toBeUndefined();
   });
 
@@ -81,9 +82,7 @@ describe("NimProvider.mapRequest json_schema translation", () => {
         },
       }),
     );
-    expect((mapped as Record<string, unknown>).nvext).toEqual({
-      guided_json: complexSchema,
-    });
+    expect((mapped as Record<string, unknown>).guided_json).toEqual(complexSchema);
   });
 
   it("passes through json_object response_format untouched", () => {
@@ -106,9 +105,9 @@ describe("NimProvider.mapRequest json_schema translation", () => {
 describe("NimProvider.mapRequest base behavior preserved", () => {
   it("still strips the 'nim/' prefix from the model name", () => {
     const mapped = nim().exposeMapRequest(
-      baseRequest({ model: "nim/meta/llama-3.3-70b-instruct" }),
+      baseRequest({ model: "nim/nvidia/nemotron-3.5-lightning-30b-a3b" }),
     );
-    expect(mapped.model).toBe("meta/llama-3.3-70b-instruct");
+    expect(mapped.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
   });
 
   it("preserves messages, temperature, and other untouched fields", () => {

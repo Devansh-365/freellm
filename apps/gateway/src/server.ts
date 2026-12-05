@@ -52,6 +52,19 @@ try {
   throw err;
 }
 
+// Providers removed because their free API tier ended. Their keys are now
+// ignored; warn so an operator upgrading from an older release notices.
+const REMOVED_PROVIDER_KEYS: Record<string, string> = {
+  GITHUB_MODELS_API_KEY: "GitHub Models (retired by GitHub on 2026-07-30)",
+  MISTRAL_API_KEY: "Mistral (free plan no longer includes API access)",
+  CEREBRAS_API_KEY: "Cerebras (no free tier, card-required trial only)",
+};
+for (const [envVar, provider] of Object.entries(REMOVED_PROVIDER_KEYS)) {
+  if (process.env[envVar]) {
+    logger.warn({ envVar }, `${provider} was removed from FreeLLM; ${envVar} is ignored`);
+  }
+}
+
 // Stale privacy catalog warning. Entries older than 90 days should be
 // re-verified by a human against the provider's current terms of service.
 for (const [id, entry] of Object.entries(PROVIDER_PRIVACY)) {

@@ -263,74 +263,74 @@ describe("GatewayRouter — fail-fast for non-vision model", () => {
 describe("GatewayRouter — meta-model vision routing", () => {
   it("routes a vision meta-model request to a vision-capable provider", async () => {
     const textOnlyModel: ModelObject = {
-      id: "cerebras/llama-3.3-70b",
+      id: "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
       object: "model",
       created: 0,
-      owned_by: "meta",
-      provider: "cerebras",
+      owned_by: "nvidia",
+      provider: "nim",
     };
     const visionModel: ModelObject = {
-      id: "gemini/gemini-2.5-flash",
+      id: "gemini/gemini-3.5-flash-lite",
       object: "model",
       created: 0,
       owned_by: "google",
       provider: "gemini",
       supportsVision: true,
     };
-    const cerebras = new StubProvider("cerebras", [textOnlyModel]);
+    const nim = new StubProvider("nim", [textOnlyModel]);
     const gemini = new StubProvider("gemini", [visionModel]);
 
-    // Registry picks cerebras first (it's first in the array) for getProviderForMetaModel
+    // Registry picks nim first (it's first in the array) for getProviderForMetaModel
     // but pickProvider should exclude it because it has no vision models
     const registry: ProviderRegistry = {
-      getAll: () => [cerebras, gemini],
-      getEnabled: () => [cerebras, gemini],
-      getAvailable: () => [cerebras, gemini],
+      getAll: () => [nim, gemini],
+      getEnabled: () => [nim, gemini],
+      getAvailable: () => [nim, gemini],
       getById: () => undefined,
       getAllModels: () => [textOnlyModel, visionModel],
       getProviderForMetaModel: (
         _meta: string,
         excluded: Set<string>,
       ): ProviderAdapter | undefined =>
-        [cerebras, gemini].find((p) => p.isAvailable() && !excluded.has(p.id)),
+        [nim, gemini].find((p) => p.isAvailable() && !excluded.has(p.id)),
       getStatusAll: () => [],
     } as unknown as ProviderRegistry;
 
     const router = new GatewayRouter(registry);
     const { data } = await router.complete(visionRequest("free"));
 
-    // Gemini (vision-capable) must have been picked, not cerebras
+    // Gemini (vision-capable) must have been picked, not nim
     expect(gemini.callCount).toBe(1);
-    expect(cerebras.callCount).toBe(0);
+    expect(nim.callCount).toBe(0);
     expect(data.x_freellm_provider).toBe("gemini");
   });
 
   it("resolves to the first vision-capable model when a meta-model is used", async () => {
     // Provider has both text and vision models; the vision model must be chosen
     const textModel: ModelObject = {
-      id: "github/meta/Meta-Llama-3.3-70B-Instruct",
+      id: "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       object: "model",
       created: 0,
       owned_by: "meta",
-      provider: "github",
+      provider: "cloudflare",
     };
     const visionModel: ModelObject = {
-      id: "github/openai/gpt-4o-mini",
+      id: "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
       object: "model",
       created: 0,
-      owned_by: "openai",
-      provider: "github",
+      owned_by: "mistral",
+      provider: "cloudflare",
       supportsVision: true,
     };
-    const github = new StubProvider("github", [textModel, visionModel]);
-    const registry = makeRegistry([github]);
+    const cloudflare = new StubProvider("cloudflare", [textModel, visionModel]);
+    const registry = makeRegistry([cloudflare]);
     const router = new GatewayRouter(registry);
 
     const req = visionRequest("free");
     const { data } = await router.complete(req);
 
     // The resolved model in the response must be the vision-capable one
-    expect(data.model).toBe("github/openai/gpt-4o-mini");
+    expect(data.model).toBe("cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct");
   });
 });
 

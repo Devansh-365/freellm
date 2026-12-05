@@ -25,19 +25,25 @@ function gemini() {
 
 function baseRequest(overrides: Partial<ChatCompletionRequest> = {}): ChatCompletionRequest {
   return {
-    model: "gemini/gemini-2.5-flash",
+    model: "gemini/gemini-3.5-flash-lite",
     messages: [{ role: "user", content: "hi" }],
     ...overrides,
   };
 }
 
 describe("defaultReasoningEffortFor", () => {
-  it("returns 'none' for gemini-2.5-flash (model accepts zero thinking budget)", () => {
-    expect(defaultReasoningEffortFor("gemini-2.5-flash")).toBe("none");
+  it("returns undefined for gemini-3.5-flash-lite (already defaults to minimal thinking)", () => {
+    expect(defaultReasoningEffortFor("gemini-3.5-flash-lite")).toBeUndefined();
   });
 
-  it("returns 'low' for gemini-2.5-pro (model rejects 'none' with HTTP 400)", () => {
-    expect(defaultReasoningEffortFor("gemini-2.5-pro")).toBe("low");
+  it("returns 'low' for gemini-4-hydrogen (defaults to 'high' otherwise)", () => {
+    expect(defaultReasoningEffortFor("gemini-4-hydrogen")).toBe("low");
+  });
+
+  it("never returns 'none', which Gemini 3 and later reject with HTTP 400", () => {
+    for (const id of ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash", ""]) {
+      expect(defaultReasoningEffortFor(id)).not.toBe("none");
+    }
   });
 
   it("returns 'low' as a conservative fallback for unknown model ids", () => {
@@ -47,16 +53,17 @@ describe("defaultReasoningEffortFor", () => {
 });
 
 describe("GeminiProvider.mapRequest reasoning_effort default", () => {
-  it("injects 'none' on gemini-2.5-flash when the caller did not set one", () => {
+  it("leaves reasoning_effort off gemini-3.5-flash-lite when the caller did not set one", () => {
     const mapped = gemini().exposeMapRequest(
-      baseRequest({ model: "gemini/gemini-2.5-flash", max_tokens: 1000 }),
+      baseRequest({ model: "gemini/gemini-3.5-flash-lite", max_tokens: 1000 }),
     );
-    expect(mapped.reasoning_effort).toBe("none");
+    expect(mapped.reasoning_effort).toBeUndefined();
+    expect("reasoning_effort" in mapped).toBe(false);
   });
 
-  it("injects 'low' on gemini-2.5-pro when the caller did not set one", () => {
+  it("injects 'low' on gemini-4-hydrogen when the caller did not set one", () => {
     const mapped = gemini().exposeMapRequest(
-      baseRequest({ model: "gemini/gemini-2.5-pro", max_tokens: 1000 }),
+      baseRequest({ model: "gemini/gemini-4-hydrogen", max_tokens: 1000 }),
     );
     expect(mapped.reasoning_effort).toBe("low");
   });
@@ -68,10 +75,10 @@ describe("GeminiProvider.mapRequest reasoning_effort default", () => {
     expect(mapped.reasoning_effort).toBe("high");
   });
 
-  it("respects an explicit 'none' from the caller on 2.5-pro (caller accepts the upstream 400)", () => {
+  it("respects an explicit 'none' from the caller (caller accepts the upstream 400)", () => {
     const mapped = gemini().exposeMapRequest(
       baseRequest({
-        model: "gemini/gemini-2.5-pro",
+        model: "gemini/gemini-4-hydrogen",
         reasoning_effort: "none",
         max_tokens: 1000,
       }),
@@ -81,16 +88,21 @@ describe("GeminiProvider.mapRequest reasoning_effort default", () => {
 });
 
 describe("GeminiProvider catalog", () => {
-  it("does not list the deprecated 2.0-flash models", () => {
+  it("does not list the deprecated 2.0 and 2.5 models", () => {
     const ids = new GeminiProvider().models.map((m) => m.id);
     expect(ids).not.toContain("gemini/gemini-2.0-flash");
     expect(ids).not.toContain("gemini/gemini-2.0-flash-lite");
+    expect(ids).not.toContain("gemini/gemini-2.5-flash");
+    expect(ids).not.toContain("gemini/gemini-2.5-pro");
   });
 
-  it("lists the 2.5 family", () => {
-    const ids = new GeminiProvider().models.map((m) => m.id);
-    expect(ids).toContain("gemini/gemini-2.5-flash");
-    expect(ids).toContain("gemini/gemini-2.5-pro");
+  it("lists the free-tier replacements, both vision-capable", () => {
+    const models = new GeminiProvider().models;
+    expect(models.map((m) => m.id)).toEqual([
+      "gemini/gemini-3.5-flash-lite",
+      "gemini/gemini-4-hydrogen",
+    ]);
+    for (const m of models) expect(m.supportsVision).toBe(true);
   });
 });
 
@@ -129,8 +141,10 @@ describe("GeminiProvider.mapRequest max_completion_tokens normalization", () => 
 
 describe("GeminiProvider.mapRequest base behavior preserved", () => {
   it("still strips the 'gemini/' prefix from the model name", () => {
-    const mapped = gemini().exposeMapRequest(baseRequest({ model: "gemini/gemini-2.5-flash" }));
-    expect(mapped.model).toBe("gemini-2.5-flash");
+    const mapped = gemini().exposeMapRequest(
+      baseRequest({ model: "gemini/gemini-3.5-flash-lite" }),
+    );
+    expect(mapped.model).toBe("gemini-3.5-flash-lite");
   });
 
   it("preserves messages, temperature, and other untouched fields", () => {

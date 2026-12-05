@@ -68,7 +68,7 @@ describe("providerRetryAfterMs", () => {
   });
 
   it("returns null when blocked but cooldowns are unknown", () => {
-    const p = mkProvider("mistral", {
+    const p = mkProvider("cloudflare", {
       keys: [{ retryAfterMs: null, rateLimited: true }],
     });
     expect(providerRetryAfterMs(p)).toBeNull();
@@ -107,11 +107,11 @@ describe("buildRetryAdvice", () => {
     const ps = [
       mkProvider("groq", { keys: [{ retryAfterMs: 5_000, rateLimited: true }] }),
       mkProvider("gemini", { keys: [{ retryAfterMs: 2_000, rateLimited: true }] }),
-      mkProvider("mistral", { keys: [{ retryAfterMs: 8_000, rateLimited: true }] }),
+      mkProvider("cloudflare", { keys: [{ retryAfterMs: 8_000, rateLimited: true }] }),
     ];
-    const advice = buildRetryAdvice(ps, ["mistral"]);
-    expect(advice.providers[0].id).toBe("mistral");
-    expect(advice.providers.map((h) => h.id)).toEqual(["mistral", "groq", "gemini"]);
+    const advice = buildRetryAdvice(ps, ["cloudflare"]);
+    expect(advice.providers[0].id).toBe("cloudflare");
+    expect(advice.providers.map((h) => h.id)).toEqual(["cloudflare", "groq", "gemini"]);
   });
 
   it("emits the global earliest retry across all providers", () => {

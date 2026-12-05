@@ -42,6 +42,9 @@ export class CloudflareProvider extends BaseProvider {
     return `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1`;
   }
 
+  // Removed in December 2026: llama-3.2-3b-instruct and
+  // deepseek-r1-distill-qwen-32b (deprecated 2026-11-20, now 410), and
+  // llama-3.1-8b-instruct-fast (dropped from the catalog in September).
   readonly models: ModelObject[] = [
     {
       id: "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -51,35 +54,13 @@ export class CloudflareProvider extends BaseProvider {
       provider: "cloudflare",
     },
     {
-      id: "cloudflare/@cf/meta/llama-3.2-3b-instruct",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "cloudflare",
-    },
-    {
-      // The non-fast llama-3.1-8b-instruct was deprecated on 2026-05-30;
-      // the -fast variant stays active.
-      id: "cloudflare/@cf/meta/llama-3.1-8b-instruct-fast",
-      object: "model",
-      created: 1700000000,
-      owned_by: "meta",
-      provider: "cloudflare",
-    },
-    {
-      id: "cloudflare/@cf/mistral/mistral-small-3.1-24b-instruct",
+      // Cloudflare's namespace for this model is "mistralai", not "mistral".
+      id: "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
       object: "model",
       created: 1700000000,
       owned_by: "mistral",
       provider: "cloudflare",
       supportsVision: true,
-    },
-    {
-      id: "cloudflare/@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-      object: "model",
-      created: 1700000000,
-      owned_by: "deepseek",
-      provider: "cloudflare",
     },
     {
       id: "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct",

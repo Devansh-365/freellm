@@ -123,7 +123,7 @@ bold "[7/8] NVIDIA NIM Direct Test"
 NIM=$(curl -s -w "\n%{http_code}" "$BASE_URL/v1/chat/completions" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "nim/meta/llama-3.3-70b-instruct",
+    "model": "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
     "messages": [{"role": "user", "content": "Reply with just the word: hello"}],
     "max_tokens": 10
   }')
@@ -134,7 +134,7 @@ check "NIM response has choices" '"choices"' "$NIM_BODY"
 check "NIM x_freellm_provider is nim" '"x_freellm_provider":"nim"' "$NIM_BODY"
 
 NIM_CONTENT=$(echo "$NIM_BODY" | python3 -c "import sys,json; print(json.load(sys.stdin)['choices'][0]['message']['content'][:80])" 2>/dev/null)
-dim "        Model: nim/meta/llama-3.3-70b-instruct"
+dim "        Model: nim/nvidia/nemotron-3.5-lightning-30b-a3b"
 dim "        Response: $NIM_CONTENT"
 
 # 8. Validation

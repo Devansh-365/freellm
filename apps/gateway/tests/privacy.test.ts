@@ -64,8 +64,8 @@ describe("providerSatisfiesPrivacy", () => {
     expect(providerSatisfiesPrivacy("gemini", "no-training")).toBe(false);
   });
 
-  it("no-training blocks configurable providers (operator must opt out)", () => {
-    expect(providerSatisfiesPrivacy("mistral", "no-training")).toBe(false);
+  it("no-training does not accept the configurable policy (operator must opt out)", () => {
+    expect(policiesAllowedBy("no-training").has("configurable")).toBe(false);
   });
 
   it("no-training allows ollama (local)", () => {
@@ -122,16 +122,7 @@ describe("daysSinceVerified", () => {
 describe("PROVIDER_PRIVACY catalog coverage", () => {
   // The catalog must cover every provider id the gateway actually ships.
   // Update both the catalog and this list when adding a new provider.
-  const EXPECTED_IDS = [
-    "groq",
-    "gemini",
-    "mistral",
-    "cerebras",
-    "nim",
-    "cloudflare",
-    "github",
-    "ollama",
-  ];
+  const EXPECTED_IDS = ["groq", "gemini", "nim", "cloudflare", "ollama"];
 
   it("has an entry for every shipped provider id", () => {
     for (const id of EXPECTED_IDS) {
