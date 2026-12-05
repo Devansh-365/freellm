@@ -34,9 +34,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     variant.
 - Upgraded `zod` to v4 and pinned patched versions of `body-parser`, `qs`,
   `proxy-addr` and `compression`. `pnpm audit` is clean again.
+- **Gemini models replaced.** Google deprecated `gemini-2.5-flash` and
+  `gemini-2.5-pro` on 2026-12-01 and now silently routes them to other
+  models. The catalog now lists `gemini-3.5-flash-lite` (the new default)
+  and `gemini-4-hydrogen`, both free-tier and vision-capable. The default
+  `reasoning_effort` no longer sends `"none"`, which Gemini 3 and later
+  reject with a 400: Flash-Lite gets no value (it already thinks
+  minimally) and Hydrogen gets `"low"`.
+- **NVIDIA NIM models replaced.** NVIDIA retired every model the catalog
+  listed (Llama 3.x, Llama 3.1 405B, Nemotron 70B, Mixtral 8x22B,
+  DeepSeek R1). The catalog now lists `nvidia/nemotron-3.5-lightning-30b-a3b`
+  (the new default), `nvidia/nemotron-3-ultra-550b-a55b`,
+  `moonshotai/kimi-k3.1-pro` and `z-ai/glm-5.3-flash`.
+- **NVIDIA NIM structured output.** `json_schema` requests are now sent as
+  a top-level `guided_json` field. Current Nemotron models reject the old
+  `nvext.guided_json` shape with a 400.
+- **Unknown models fail fast.** A request for a model no provider serves
+  (a typo, or an ID that was removed) now returns 400
+  `model_not_supported` instead of a 429 `all_providers_exhausted` that
+  told clients to retry.
+- **NVIDIA NIM privacy label is now `free-tier-trains`** (was
+  `no-training`). NVIDIA's API Trial Terms (section 3.3) let it use
+  de-identified user and generated content to improve its products,
+  including AI models. Requests sent with `X-FreeLLM-Privacy: no-training`
+  no longer route to NIM; Groq, Cloudflare and Ollama still qualify.
+- README capacity claims rewritten: free-tier limits apply per account
+  (Groq organization, Google Cloud project), not per key, so the old
+  "~450 req/min with 3 keys per provider" figure is gone.
+- Meta-model priority: `free-fast` is now Groq, Cloudflare, Gemini,
+  NVIDIA NIM, Ollama. `free-smart` is now Gemini, NVIDIA NIM, Groq,
+  Cloudflare, Ollama.
+
+### Removed
+
+- **GitHub Models, Mistral and Cerebras providers**, because their free
+  API tiers ended. GitHub retired GitHub Models on 2026-07-30 (its
+  endpoint now answers every request with `200 text/plain "OK"`).
+  Mistral's free plan no longer includes API access (free keys get HTTP
+  402). Cerebras replaced its free tier with a one-time trial credit that
+  needs a payment card. `GITHUB_MODELS_API_KEY`, `MISTRAL_API_KEY` and
+  `CEREBRAS_API_KEY` are now ignored, and the gateway logs a warning at
+  boot when one is still set. Requests for `github/*`, `mistral/*` and
+  `cerebras/*` models return 400 `model_not_supported`.
+- Cloudflare Workers AI models `@cf/meta/llama-3.2-3b-instruct` and
+  `@cf/deepseek-ai/deepseek-r1-distill-qwen-32b` (deprecated by
+  Cloudflare on 2026-11-20, now 410) and `@cf/meta/llama-3.1-8b-instruct-fast`
+  (dropped from Cloudflare's catalog).
 
 ### Fixed
 
+- The Cloudflare Mistral Small 3.1 model ID used the wrong namespace
+  (`@cf/mistral/...`). It is now `@cf/mistralai/mistral-small-3.1-24b-instruct`.
 - **Meta-models now fail over when a provider rejects the model or key**
   ([#4](https://github.com/Devansh-365/freellm/issues/4)). Previously any
   upstream 400/401/403/404 was returned to the caller straight away, so a

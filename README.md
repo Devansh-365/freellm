@@ -6,17 +6,17 @@
 ![Version](https://img.shields.io/badge/version-v1.7.0-blue?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-ghcr.io-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Providers](https://img.shields.io/badge/Providers-8-blueviolet?style=flat-square)
-![Models](https://img.shields.io/badge/Models-32+-orange?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-313%20passing-success?style=flat-square)
+![Providers](https://img.shields.io/badge/Providers-5-blueviolet?style=flat-square)
+![Models](https://img.shields.io/badge/Models-12+-orange?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-339%20passing-success?style=flat-square)
 
 ### You shouldn't need a credit card to call an LLM.
 
-One endpoint. 8 providers. 32+ models. Zero dollars.
+One endpoint. 5 providers. 12+ models. Zero dollars.
 
-FreeLLM is an OpenAI-compatible gateway that routes across Groq, Gemini, Mistral, Cerebras, NVIDIA NIM, Cloudflare Workers AI, GitHub Models, and Ollama. When one rate-limits, the next one answers. You stop seeing 429s.
+FreeLLM is an OpenAI-compatible gateway that routes across Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, and Ollama. When one rate-limits, the next one answers. You stop seeing 429s.
 
-Stack 3 keys per provider and you get **~450 free requests per minute**. Including Llama 3.3 70B, Gemini 2.5 Pro, GPT-4o-mini, and DeepSeek R1.
+Every provider's free quota adds up into one pool: **1,000 requests a day per model on Groq alone**, plus Cloudflare's daily allowance, Gemini, and NVIDIA on top. Including GPT-OSS 120B, Llama 3.3 70B, Gemini 4 Hydrogen, and Kimi K3.1 Pro.
 
 Drop-in for any OpenAI SDK. Swap the base URL. Keep your code.
 
@@ -32,7 +32,7 @@ Drop-in for any OpenAI SDK. Swap the base URL. Keep your code.
 
 ## Why this exists
 
-Every major provider has a free tier. Groq, Gemini, Mistral, Cerebras, NVIDIA, Cloudflare, GitHub Models. All of them.
+Plenty of providers still have a free tier. Groq, Gemini, NVIDIA, Cloudflare.
 
 But using them is painful.
 
@@ -52,9 +52,9 @@ The request goes to the fastest available provider. If that one is rate-limited 
 ## What you get
 
 - **Drop-in OpenAI SDK.** Swap your base URL. Keep your code.
-- **Automatic failover.** Groq rate-limited? Routes to Gemini, then Mistral, then Cerebras.
+- **Automatic failover.** Groq rate-limited? Routes to Cloudflare, then Gemini, then NVIDIA NIM.
 - **Three meta-models.** `free-fast` for speed, `free-smart` for reasoning, `free` for max availability.
-- **Multi-key rotation.** Stack keys per provider for 3-4× the free RPM.
+- **Multi-key rotation.** Rotate keys per provider, each with its own cooldown.
 - **Response caching.** Identical prompts return in ~23ms with zero quota burn.
 - **Token tracking.** Rolling 24h budget per provider, surfaced in the dashboard.
 - **Circuit breakers.** Failing providers get sidelined and tested for recovery.
@@ -68,25 +68,22 @@ The request goes to the fastest available provider. If that one is rate-limited 
 - **Vision/multimodal routing.** Send image URLs with any meta-model and FreeLLM automatically routes to a vision-capable provider. Direct requests to non-vision models fail fast with a clear error.
 - **Streaming tool calls that work.** Gemini and Ollama streaming tool_call bugs normalized at the gateway.
 - **JSON mode across all providers.** `json_schema` works on NIM (translated to `guided_json` automatically), and truncated JSON responses carry a warning header so you don't discover the break at parse time.
-- **Gemini reasoning handled for you.** Gemini 2.5 models burn most of your output budget on internal thinking by default. FreeLLM sets the right `reasoning_effort` per model so your `max_tokens` actually buys you output.
+- **Gemini reasoning handled for you.** Gemini models think before they answer, and at high effort that burns most of your output budget. FreeLLM sets the right `reasoning_effort` per model so your `max_tokens` actually buys you output.
 - **Zero cost.** Every provider runs on its free tier.
 
 ## Supported providers
 
-| Provider | Models | Free tier (per key) |
+| Provider | Models | Free tier |
 |----------|--------|---------------------|
-| **Groq** | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | ~30 req/min |
-| **Gemini** | Gemini 2.5 Flash, 2.5 Pro | ~15 req/min |
-| **Mistral** | Mistral Small, Medium | ~5 req/min |
-| **Cerebras** | GPT-OSS 120B, Qwen 3.8 27B | ~30 req/min |
-| **NVIDIA NIM** | Llama 3.3 70B, Llama 3.1 405B, Nemotron 70B, DeepSeek R1 | ~40 req/min |
-| **Cloudflare Workers AI** | Llama 3.3 70B fp8-fast, Llama 3.2 3B, Mistral Small 3.1, DeepSeek R1 Distill, Qwen2.5 Coder | ~20 req/min |
-| **GitHub Models** | GPT-4o-mini, GPT-4.1-mini, Llama 3.3 70B, Phi-4, Command R+, Mistral Large | ~15 req/min |
+| **Groq** | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | 30 req/min, 1,000 req/day per model |
+| **Gemini** | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen | Varies by model; about 15 req/min, 500 req/day on Flash-Lite |
+| **NVIDIA NIM** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Kimi K3.1 Pro, GLM-5.3 Flash | Prototyping trial, limits not published |
+| **Cloudflare Workers AI** | Llama 3.3 70B fp8-fast, Mistral Small 3.1, Qwen2.5 Coder | 10,000 Neurons/day (about 75-175 req/day) |
 | **Ollama** | Any local model | Unlimited |
 
-Baseline: ~150 req/min combined. With 3 keys per provider: **~450 req/min. All $0.**
+Limits apply per account (a Groq organization, a Google Cloud project), not per key. **All $0.** Mistral, Cerebras and GitHub Models were removed in December 2026 because their free API tiers ended.
 
-> Get free keys: [Groq](https://console.groq.com), [Gemini](https://aistudio.google.com), [Mistral](https://console.mistral.ai), [Cerebras](https://cloud.cerebras.ai), [NVIDIA NIM](https://build.nvidia.com), [Cloudflare Workers AI](https://dash.cloudflare.com), [GitHub Models](https://github.com/settings/tokens)
+> Get free keys: [Groq](https://console.groq.com), [Gemini](https://aistudio.google.com), [NVIDIA NIM](https://build.nvidia.com), [Cloudflare Workers AI](https://dash.cloudflare.com)
 
 ## Quickstart
 
@@ -146,22 +143,22 @@ Don't pick a provider. Pick a strategy.
 | Model | What it does | Use when |
 |-------|--------------|----------|
 | `free` | Rotates across all available providers | You want max uptime |
-| `free-fast` | Lowest-latency provider first (Groq, Cerebras, Gemini, NIM) | You're building a chatbot or real-time UI |
-| `free-smart` | Most capable provider first (Gemini, NIM, Groq, Mistral) | You need stronger reasoning or longer context |
+| `free-fast` | Lowest-latency provider first (Groq, Cloudflare, Gemini, NIM) | You're building a chatbot or real-time UI |
+| `free-smart` | Most capable provider first (Gemini, NIM, Groq, Cloudflare) | You need stronger reasoning or longer context |
 
-Need a specific model? Target it directly: `groq/openai/gpt-oss-120b`, `gemini/gemini-2.5-flash`, `nim/deepseek-ai/deepseek-r1`.
+Need a specific model? Target it directly: `groq/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `nim/moonshotai/kimi-k3.1-pro`.
 
-### Multi-key rotation (stack your free tiers)
+### Multi-key rotation
 
 Every provider env var accepts a comma-separated list. FreeLLM rotates round-robin, and each key gets its own rate-limit budget and cooldown.
 
 ```env
-GROQ_API_KEY=gsk_key1,gsk_key2,gsk_key3,gsk_key4   # 4× the free RPM
+GROQ_API_KEY=gsk_key1,gsk_key2,gsk_key3   # keys from separate Groq orgs
 ```
 
 When one key hits its window, FreeLLM silently uses the next. A 429 on `key1` only sidelines that key, not the whole provider. Per-key state is exposed via `GET /v1/status`.
 
-Stack 3 keys across all 7 cloud providers and you get ~450 req/min of free inference. No other LLM gateway does this because they all assume you pay per token.
+Providers enforce free limits per account, not per key: a Groq organization, a Google Cloud project. Extra keys only add capacity when each one comes from a separate account.
 
 ### Response caching
 
@@ -235,13 +232,10 @@ Not every free tier treats your prompts the same way. Send `X-FreeLLM-Privacy: n
 | Provider              | Policy             |
 |-----------------------|--------------------|
 | Groq                  | no-training        |
-| Cerebras              | no-training        |
-| NVIDIA NIM            | no-training        |
 | Cloudflare Workers AI | no-training        |
-| GitHub Models         | no-training        |
 | Ollama                | local              |
-| Mistral               | configurable       |
 | Gemini                | free-tier trains   |
+| NVIDIA NIM            | free-tier trains   |
 
 If no configured provider can satisfy the posture for the model you asked for, you get a clean 400 `model_not_supported` up front. Catalog entries carry source URLs and `last_verified` dates; the server warns at boot for any entry older than 90 days.
 
@@ -314,11 +308,11 @@ Security model: max 15 minute TTL, origin-bound (browser Origin header verified 
 
 Gemini and Ollama both ship known bugs in their streaming tool_call output (Gemini drops the `index` field, Ollama flattens arguments outside the `function` wrapper). Every agent framework currently maintains its own workaround for these. FreeLLM fixes both at the gateway so the same stream works unchanged in the OpenAI SDK, Cline, Cursor, Aider, or anything else that expects OpenAI-spec SSE. Verified with real calls against live Gemini and reassembled by the real `openai` npm SDK.
 
-### Gemini 2.5 reasoning models
+### Gemini reasoning models
 
-Gemini 2.5 Flash and 2.5 Pro are reasoning models. Left to their own devices, they spend 90-98% of your `max_tokens` thinking internally before writing a single visible word. Ask for 1000 tokens of output and you'll get back 37.
+Every current Gemini model thinks before it answers. Left on high effort, it spends most of your `max_tokens` on internal reasoning before writing a single visible word.
 
-FreeLLM fixes this per model. For 2.5 Flash, thinking is disabled entirely (`reasoning_effort: "none"`) so your full budget goes to the actual answer. For 2.5 Pro (which refuses to run without some thinking), reasoning is set to `"low"` so it thinks briefly and gives you the rest.
+FreeLLM sets a default per model. Gemini 3.5 Flash-Lite already thinks minimally, so FreeLLM leaves it alone. Gemini 4 Hydrogen defaults to high effort, so FreeLLM sets `reasoning_effort: "low"`: it thinks briefly and gives you the rest. FreeLLM never sends `"none"`, which Gemini 3 and later reject.
 
 If you want the full reasoning power back, override it per request:
 
@@ -326,7 +320,7 @@ If you want the full reasoning power back, override it per request:
 curl https://your-gateway/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini/gemini-2.5-flash",
+    "model": "gemini/gemini-4-hydrogen",
     "messages": [{"role": "user", "content": "Prove P != NP"}],
     "max_tokens": 4000,
     "reasoning_effort": "high"
@@ -361,8 +355,7 @@ Vision-capable models across providers:
 | Provider | Vision models |
 |----------|--------------|
 | **Groq** | Qwen3.8 27B (preview) |
-| **Gemini** | Gemini 2.5 Flash, Gemini 2.5 Pro |
-| **GitHub Models** | GPT-4o-mini, GPT-4.1-mini, Llama 3.2 11B Vision |
+| **Gemini** | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen |
 | **Cloudflare** | Mistral Small 3.1 |
 | **Ollama** | Auto-detected from model name (llava, moondream, bakllava, etc.) |
 
