@@ -155,15 +155,19 @@ export default function Quickstart() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {[
-              { id: "free", desc: "First available provider", note: "Best for reliability" },
+              {
+                id: "free",
+                desc: "Rotates across all configured providers",
+                note: "Best for reliability",
+              },
               {
                 id: "free-fast",
-                desc: "Groq → Cerebras → Gemini → Mistral",
+                desc: "Groq → Cloudflare → Gemini → NVIDIA NIM → Ollama",
                 note: "Optimized for speed",
               },
               {
                 id: "free-smart",
-                desc: "Gemini → Groq → Mistral → Cerebras",
+                desc: "Gemini → NVIDIA NIM → Groq → Cloudflare → Ollama",
                 note: "Optimized for quality",
               },
             ].map((m) => (

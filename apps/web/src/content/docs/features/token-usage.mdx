@@ -3,7 +3,7 @@ title: Token Usage Tracking
 description: Rolling 24-hour token counts per provider with zero configuration.
 ---
 
-Free tiers don't just have RPM limits. They have **daily token caps** (Groq: 500K/day, Gemini: 1M/day, etc.). FreeLLM tracks every successful request's `prompt_tokens` and `completion_tokens` against a rolling 24-hour window per provider, so you always know how much of your free budget is left.
+Free tiers don't just have RPM limits. They have **daily token caps** (Groq: 200K tokens/day per model, Cloudflare: 10,000 Neurons/day, etc.). FreeLLM tracks every successful request's `prompt_tokens` and `completion_tokens` against a rolling 24-hour window per provider, so you always know how much of your free budget is left.
 
 ## How it works
 

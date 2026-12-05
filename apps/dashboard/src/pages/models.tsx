@@ -27,12 +27,12 @@ function CopyButton({ value }: { value: string }) {
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
+  freellm: "FreeLLM Meta",
   groq: "Groq",
   gemini: "Gemini",
-  mistral: "Mistral",
-  cerebras: "Cerebras",
+  nim: "NVIDIA NIM",
+  cloudflare: "Cloudflare Workers AI",
   ollama: "Ollama",
-  freellm: "FreeLLM Meta",
 };
 
 export default function Models() {
@@ -61,7 +61,7 @@ export default function Models() {
     return acc;
   }, {});
 
-  const providerOrder = ["freellm", "groq", "gemini", "mistral", "cerebras", "ollama"];
+  const providerOrder = ["freellm", "groq", "gemini", "nim", "cloudflare", "ollama"];
   const sortedGroups = Object.entries(grouped).sort(([a], [b]) => {
     const ai = providerOrder.indexOf(a);
     const bi = providerOrder.indexOf(b);

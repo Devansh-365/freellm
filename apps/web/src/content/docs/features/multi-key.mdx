@@ -1,11 +1,11 @@
 ---
 title: Multi-Key Rotation
-description: Stack multiple API keys per provider to multiply your free-tier capacity.
+description: Rotate multiple API keys per provider with per-key rate-limit tracking.
 ---
 
-Every provider env var in FreeLLM accepts a **comma-separated list of API keys**. FreeLLM rotates through them with independent per-key rate-limit budgets, and concurrent requests spread across keys automatically.
+Every provider env var in FreeLLM accepts a **comma-separated list of API keys**. FreeLLM rotates through them with independent per-key rate-limit tracking, and concurrent requests spread across keys automatically.
 
-This is the feature that makes FreeLLM structurally different from every other LLM gateway. No one else does this because they all assume you pay per token, where multi-key has no upside. For a free-tier gateway, it's a **3×–10× capacity multiplier**.
+This is the feature that makes FreeLLM structurally different from every other LLM gateway. No one else does this because they all assume you pay per token, where multi-key has no upside. Keep in mind that free-tier limits are counted per account, organization or project, not per key. Extra keys from the same account share one budget and add no capacity.
 
 ## How it works
 
@@ -13,7 +13,7 @@ This is the feature that makes FreeLLM structurally different from every other L
 # Single key (works as before)
 GROQ_API_KEY=gsk_key1
 
-# Four keys = 4× the free-tier capacity
+# Four keys, rotated round-robin
 GROQ_API_KEY=gsk_key1,gsk_key2,gsk_key3,gsk_key4
 ```
 
@@ -25,20 +25,18 @@ When the request comes in:
 4. If the response is `429`, only **that key** is cooled down. The other keys remain available
 5. The provider is only excluded from routing when **all** of its keys are exhausted
 
-## Real-world math
+## What extra keys actually buy
 
-Stack 3 keys per provider across all 5 cloud providers:
+Provider limits attach to the account, not the key:
 
-| Provider | Per-key RPM | Keys | Combined RPM |
-|----------|-------------|------|--------------|
-| Groq | 30 | 3 | 90 |
-| Gemini | 15 | 3 | 45 |
-| Mistral | 5 | 3 | 15 |
-| Cerebras | 30 | 3 | 90 |
-| NVIDIA NIM | 40 | 3 | 120 |
-| **Total** | | | **~360 req/min** |
+| Provider | Free allowance | Counted per |
+|----------|----------------|-------------|
+| Groq | 30 req/min, 1,000 req/day, 8K tokens/min, 200K tokens/day per model | Organization |
+| Gemini | Varies by model, shown in AI Studio (about 15 req/min, 500 req/day for Flash-Lite) | Google Cloud project |
+| NVIDIA NIM | Prototyping trial, per-model limits not published | Not published |
+| Cloudflare Workers AI | 10,000 Neurons/day, resets 00:00 UTC | Account |
 
-That's ~360 requests/minute of free inference, including frontier models like Llama 3.3 70B, Gemini 2.5 Pro, and DeepSeek R1. **All $0.**
+Three keys from one Groq organization still share that organization's 30 req/min. Keys only add capacity when they come from separate accounts, so check the terms first (see below). **All $0.**
 
 ## Concurrency safety
 

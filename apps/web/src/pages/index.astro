@@ -26,12 +26,12 @@ import DeployButtons from "../components/deploy-buttons.astro";
     />
     <meta
       name="description"
-      content="OpenAI-compatible gateway aggregating 8 free LLM providers (Groq, Gemini, Mistral, Cerebras, NVIDIA NIM, Cloudflare Workers AI, GitHub Models, Ollama) with automatic failover, multi-key rotation, and a real-time dashboard. Zero cost."
+      content="OpenAI-compatible gateway aggregating 5 free LLM providers (Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, Ollama) with automatic failover, multi-key rotation, and a real-time dashboard. Zero cost."
     />
     <meta property="og:title" content="FreeLLM · Stack free LLM tiers into one endpoint" />
     <meta
       property="og:description"
-      content="OpenAI-compatible gateway aggregating 8 free LLM providers with automatic failover, multi-key rotation, and a real-time dashboard. Zero cost."
+      content="OpenAI-compatible gateway aggregating 5 free LLM providers with automatic failover, multi-key rotation, and a real-time dashboard. Zero cost."
     />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:type" content="website" />
@@ -42,7 +42,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "FreeLLM",
-        "description": "OpenAI-compatible gateway aggregating 8 free LLM providers with automatic failover, circuit breakers, and smart routing. 32+ models, zero cost.",
+        "description": "OpenAI-compatible gateway aggregating 5 free LLM providers with automatic failover, circuit breakers, and smart routing. 12 hosted models plus any local Ollama model, zero cost.",
         "url": "https://freellms.vercel.app",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any",
@@ -55,7 +55,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
         },
         "codeRepository": "https://github.com/Devansh-365/freellm",
         "featureList": [
-          "Automatic failover across 8 LLM providers",
+          "Automatic failover across 5 LLM providers",
           "OpenAI-compatible API",
           "Multi-key rotation",
           "Response caching",
@@ -88,7 +88,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
             "name": "What is FreeLLM?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "FreeLLM is an open-source, self-hosted API gateway that routes LLM requests across 8 free-tier providers including Groq, Gemini, Mistral, Cerebras, NVIDIA NIM, Cloudflare Workers AI, GitHub Models, and Ollama. It exposes a single OpenAI-compatible endpoint so you can use any OpenAI SDK without changing your code."
+              "text": "FreeLLM is an open-source, self-hosted API gateway that routes LLM requests across 5 providers: Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, and local Ollama. It exposes a single OpenAI-compatible endpoint so you can use any OpenAI SDK without changing your code."
             }
           },
           {
@@ -96,7 +96,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
             "name": "Is FreeLLM really free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. FreeLLM uses the free tier of each provider. All 8 providers offer free API access. With 3 keys per provider you get roughly 450 free requests per minute. You pay nothing."
+              "text": "Yes. FreeLLM uses the free tier of each provider. Groq, Gemini, and Cloudflare Workers AI offer free API tiers, NVIDIA NIM offers a free prototyping trial, and Ollama runs locally. Free-tier limits apply per account, organization, or project. You pay nothing."
             }
           },
           {
@@ -112,7 +112,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
             "name": "What happens when a provider rate-limits?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "FreeLLM automatically routes to the next available provider. If Groq hits its rate limit, the next request goes to Gemini, then Mistral, then others. You never see a 429 error."
+              "text": "FreeLLM automatically routes to the next available provider. If Groq hits its rate limit, the next request goes to Cloudflare, then Gemini, then others. You never see a 429 error."
             }
           },
           {
@@ -128,7 +128,7 @@ import DeployButtons from "../components/deploy-buttons.astro";
             "name": "What LLM models does FreeLLM support?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "FreeLLM supports 32+ models including GPT-OSS 120B via Groq and Cerebras, Gemini 2.5 Pro and Flash via Google, Mistral Small and Medium, Llama 3.3 70B via NVIDIA NIM and Cloudflare, NVIDIA NIM models, and local models via Ollama."
+              "text": "FreeLLM supports 12 hosted models including GPT-OSS 120B via Groq, Gemini 3.5 Flash-Lite and Gemini 4 Hydrogen via Google, Nemotron and Kimi K3.1 Pro via NVIDIA NIM, Llama 3.3 70B via Cloudflare, and any local model via Ollama."
             }
           }
         ]

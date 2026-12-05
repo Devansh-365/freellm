@@ -24,7 +24,7 @@ const canonicalURL = "https://freellms.vercel.app/for/developers/";
       name="description"
       content="Stop writing provider-switching logic. FreeLLM handles failover, rate limit retries, circuit breakers, and key rotation so your code doesn't have to."
     />
-    <meta property="og:title" content="FreeLLM for Developers: One endpoint, eight LLM providers, zero retry logic" />
+    <meta property="og:title" content="FreeLLM for Developers: One endpoint, five LLM providers, zero retry logic" />
     <meta
       property="og:description"
       content="Stop writing provider-switching logic. FreeLLM handles failover, rate limit retries, circuit breakers, and key rotation so your code doesn't have to."
@@ -34,7 +34,7 @@ const canonicalURL = "https://freellms.vercel.app/for/developers/";
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og-image.png" />
-    <title>FreeLLM for Developers: One endpoint, eight LLM providers, zero retry logic</title>
+    <title>FreeLLM for Developers: One endpoint, five LLM providers, zero retry logic</title>
   </head>
   <body>
     <LandingHeader />
@@ -162,7 +162,7 @@ const canonicalURL = "https://freellms.vercel.app/for/developers/";
 
 groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
 <span class="token-comment"># if groq fails, retry with anthropic</span>
-<span class="token-comment"># if anthropic fails, retry with mistral</span>
+<span class="token-comment"># if anthropic fails, retry with gemini</span>
 <span class="token-comment"># track cooldowns per key per provider</span>
 <span class="token-comment"># normalize streaming differences</span>
 <span class="token-comment"># handle provider-specific error codes</span></code></pre>
@@ -232,19 +232,19 @@ client = openai.OpenAI(
               <div class="stat-note">Identical prompts served from cache. Zero quota burn.</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">~450</div>
-              <div class="stat-label">Free req/min</div>
-              <div class="stat-note">Across 8 providers with 3 keys each, stacked and rotated.</div>
+              <div class="stat-value">3</div>
+              <div class="stat-label">Meta-models</div>
+              <div class="stat-note">free-fast, free-smart, and free. Pick a strategy, not a provider.</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">32+</div>
-              <div class="stat-label">Models available</div>
-              <div class="stat-note">Including Llama 3.3 70B, Gemini 2.5 Pro, and Mistral Medium.</div>
+              <div class="stat-value">12</div>
+              <div class="stat-label">Hosted models</div>
+              <div class="stat-note">Including GPT-OSS 120B, Gemini 4 Hydrogen, and Nemotron 3 Ultra 550B, plus any local Ollama model.</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">8</div>
+              <div class="stat-value">5</div>
               <div class="stat-label">Providers</div>
-              <div class="stat-note">Groq, Gemini, Mistral, Cerebras, NVIDIA NIM, Cloudflare, GitHub Models, Ollama.</div>
+              <div class="stat-note">Groq, Gemini, NVIDIA NIM, Cloudflare, Ollama.</div>
             </div>
           </div>
         </div>

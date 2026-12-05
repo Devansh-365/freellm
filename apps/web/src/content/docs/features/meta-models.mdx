@@ -8,8 +8,8 @@ Don't pick a provider. Pick a strategy. FreeLLM exposes three meta-models that r
 | Model | Strategy | Best For |
 |-------|----------|----------|
 | `free` | Round-robin across all available providers | Maximum uptime |
-| `free-fast` | Latency-priority: Groq → Cerebras → Gemini → NIM → Mistral | Real-time chatbots, low latency UIs |
-| `free-smart` | Capability-priority: Gemini → NIM → Groq → Mistral → Cerebras | Complex reasoning, longer context |
+| `free-fast` | Latency-priority: Groq → Cloudflare → Gemini → NIM → Ollama | Real-time chatbots, low latency UIs |
+| `free-smart` | Capability-priority: Gemini → NIM → Groq → Cloudflare → Ollama | Complex reasoning, longer context |
 
 ## Direct provider targeting
 
@@ -17,12 +17,12 @@ You can also target a specific provider model directly:
 
 ```
 groq/openai/gpt-oss-120b
-gemini/gemini-2.5-flash
-mistral/mistral-small-latest
-cerebras/gpt-oss-120b
-nim/meta/llama-3.3-70b-instruct
-nim/nvidia/llama-3.1-nemotron-70b-instruct
-nim/deepseek-ai/deepseek-r1
+gemini/gemini-3.5-flash-lite
+gemini/gemini-4-hydrogen
+nim/nvidia/nemotron-3.5-lightning-30b-a3b
+nim/nvidia/nemotron-3-ultra-550b-a55b
+nim/moonshotai/kimi-k3.1-pro
+cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast
 ```
 
 When you target a specific provider model, FreeLLM still applies multi-key rotation, circuit breakers, and rate-limit tracking. You just lose the cross-provider failover.

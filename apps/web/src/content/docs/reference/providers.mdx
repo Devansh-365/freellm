@@ -1,30 +1,29 @@
 ---
 title: Providers
-description: All 6 supported LLM providers with their free tier limits and signup links.
+description: All 5 supported LLM providers with their free tier limits and signup links.
 ---
 
-| Provider | Free Tier (per key) | Models | Get a Key |
-|----------|--------------------|---------|-----------|
-| **Groq** | ~30 req/min | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | [console.groq.com](https://console.groq.com) |
-| **Gemini** | ~15 req/min | Gemini 2.5 Flash, 2.5 Pro | [aistudio.google.com](https://aistudio.google.com) |
-| **Mistral** | ~5 req/min | Mistral Small, Medium | [console.mistral.ai](https://console.mistral.ai) |
-| **Cerebras** | ~30 req/min | GPT-OSS 120B, Qwen 3.8 27B | [cloud.cerebras.ai](https://cloud.cerebras.ai) |
-| **NVIDIA NIM** | ~40 req/min | Llama 3.3 70B, Llama 3.1 405B, Nemotron 70B, DeepSeek R1 | [build.nvidia.com](https://build.nvidia.com) |
+| Provider | Free Tier | Models | Get a Key |
+|----------|-----------|--------|-----------|
+| **Groq** | 30 req/min, 1,000 req/day, 8K tokens/min, 200K tokens/day per model, per organization | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | [console.groq.com](https://console.groq.com) |
+| **Gemini** | Per Google Cloud project, varies by model (shown in AI Studio; about 15 req/min, 500 req/day for Flash-Lite) | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen | [aistudio.google.com](https://aistudio.google.com) |
+| **NVIDIA NIM** | Prototyping trial, per-model limits not published | Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash | [build.nvidia.com](https://build.nvidia.com) |
+| **Cloudflare Workers AI** | 10,000 Neurons/day per account (resets 00:00 UTC) | Llama 3.3 70B, Mistral Small 3.1, Qwen2.5 Coder 32B | [dash.cloudflare.com](https://dash.cloudflare.com) |
 | **Ollama** | Unlimited (local) | Any local model | [ollama.com](https://ollama.com) |
 
-**Combined free capacity:** ~120 req/min with one key each, **~360 req/min** with three keys per provider via [Multi-Key Rotation](/features/multi-key/). All $0.
+**Combined free capacity:** 12 hosted models plus any local Ollama model, all $0. Limits are counted per account, organization or project, not per key, so extra keys from the same account add no capacity (see [Multi-Key Rotation](/features/multi-key/)).
 
 ## Adding API keys
 
 Set the corresponding env var. Each accepts a single key OR a comma-separated list:
 
 ```bash
-GROQ_API_KEY=gsk_...,gsk_another,gsk_third   # 3× the Groq capacity
+GROQ_API_KEY=gsk_...,gsk_another,gsk_third   # rotated round-robin
 GEMINI_API_KEY=AI...
-MISTRAL_API_KEY=...
-CEREBRAS_API_KEY=csk_...
 NVIDIA_NIM_API_KEY=nvapi-...
+CLOUDFLARE_ACCOUNT_ID=...
+CLOUDFLARE_API_KEY=...
 OLLAMA_BASE_URL=http://localhost:11434
 ```
 
-Only the providers with valid keys are enabled at runtime. You don't need to provide all six.
+Only the providers with valid keys are enabled at runtime. You don't need to provide all five.

@@ -2,38 +2,23 @@
 const providers = [
   {
     name: "Groq",
-    rpm: "~30 req/min per key",
+    rpm: "30 req/min, 1,000 req/day per org",
     models: "GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview)",
   },
   {
     name: "Gemini",
-    rpm: "~15 req/min per key",
-    models: "Gemini 2.5 Flash, 2.5 Pro",
-  },
-  {
-    name: "Mistral",
-    rpm: "~5 req/min per key",
-    models: "Mistral Small, Medium",
-  },
-  {
-    name: "Cerebras",
-    rpm: "~30 req/min per key",
-    models: "GPT-OSS 120B, Qwen 3.8 27B",
+    rpm: "~15 req/min per project (Flash-Lite)",
+    models: "Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen",
   },
   {
     name: "NVIDIA NIM",
-    rpm: "~40 req/min per key",
-    models: "Llama 3.3 70B, Llama 3.1 405B, Nemotron 70B, DeepSeek R1",
-  },
-  {
-    name: "GitHub Models",
-    rpm: "~15 req/min per key",
-    models: "GPT-4o-mini, Phi-4, Llama 3.3 70B, Mistral Large",
+    rpm: "Prototyping trial, limits unpublished",
+    models: "Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash",
   },
   {
     name: "Cloudflare AI",
-    rpm: "~10 req/min per key",
-    models: "Llama 3.3 70B, Llama 3.1 8B, Mistral Small 3.1",
+    rpm: "10,000 Neurons/day per account",
+    models: "Llama 3.3 70B, Mistral Small 3.1, Qwen2.5 Coder 32B",
   },
   {
     name: "Ollama",
@@ -46,7 +31,7 @@ const providers = [
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Eight free tiers</span>
+      <span class="eyebrow">Five free providers</span>
       <h2>Stitched into one endpoint</h2>
       <p class="lead">
         Sign up for whichever providers you want. Paste the keys into one .env file.
@@ -66,8 +51,8 @@ const providers = [
     </div>
     <div class="capacity-callout">
       <div class="capacity-callout-inner">
-        Baseline: ~150 req/min with 1 key each.<br />
-        With <strong>3 keys per provider</strong>: <strong>~450 req/min</strong>. All <strong>$0</strong>.
+        Limits apply per account, project or organization, not per key.<br />
+        When one provider runs out, <strong>the next one answers</strong>. All <strong>$0</strong>.
       </div>
     </div>
   </div>

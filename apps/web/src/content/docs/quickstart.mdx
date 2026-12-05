@@ -22,9 +22,9 @@ Pull the prebuilt multi-arch image from GHCR (no clone needed):
 docker run -d -p 3000:3000 \
   -e GROQ_API_KEY=gsk_... \
   -e GEMINI_API_KEY=AI... \
-  -e MISTRAL_API_KEY=... \
-  -e CEREBRAS_API_KEY=... \
   -e NVIDIA_NIM_API_KEY=nvapi-... \
+  -e CLOUDFLARE_ACCOUNT_ID=... \
+  -e CLOUDFLARE_API_KEY=... \
   --name freellm \
   ghcr.io/devansh-365/freellm:latest
 ```
@@ -52,15 +52,14 @@ The API runs on `http://localhost:3000` and the dashboard on `http://localhost:5
 
 ## Get free API keys
 
-Sign up for any combination of these (more keys = more capacity):
+Sign up for any combination of these (more providers = more capacity):
 
 | Provider | Where to get a key |
 |----------|--------------------|
 | Groq | [console.groq.com](https://console.groq.com) |
 | Gemini | [aistudio.google.com](https://aistudio.google.com) |
-| Mistral | [console.mistral.ai](https://console.mistral.ai) |
-| Cerebras | [cloud.cerebras.ai](https://cloud.cerebras.ai) |
 | NVIDIA NIM | [build.nvidia.com](https://build.nvidia.com) |
+| Cloudflare Workers AI | [dash.cloudflare.com](https://dash.cloudflare.com) |
 
 ## Make your first request
 

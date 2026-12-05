@@ -23,12 +23,12 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
     <title>FreeLLM vs OpenAI API: Get GPT-quality models at zero cost</title>
     <meta
       name="description"
-      content="FreeLLM is a free, self-hosted OpenAI-compatible gateway with 32+ models. Compare it to the OpenAI API and decide which fits your use case."
+      content="FreeLLM is a free, self-hosted OpenAI-compatible gateway with 12 hosted models plus any local Ollama model. Compare it to the OpenAI API and decide which fits your use case."
     />
     <meta property="og:title" content="FreeLLM vs OpenAI API: Get GPT-quality models at zero cost" />
     <meta
       property="og:description"
-      content="FreeLLM routes to free-tier providers including GitHub Models, Groq, and Gemini. Same OpenAI SDK. Zero cost."
+      content="FreeLLM routes to free-tier providers including Groq, Gemini, and NVIDIA NIM. Same OpenAI SDK. Zero cost."
     />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:url" content={canonicalURL} />
@@ -45,8 +45,8 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
         <h1>FreeLLM vs OpenAI API</h1>
         <p class="lead">
           OpenAI's API is great, but every token costs money. FreeLLM routes to free-tier providers
-          including GitHub Models, which serves GPT-4o-mini, plus Groq, Gemini, Mistral, and five
-          others. You keep the exact same OpenAI SDK. You swap one URL.
+          including Groq, which serves OpenAI's open-weight GPT-OSS 120B, plus Gemini, NVIDIA NIM,
+          Cloudflare Workers AI, and local Ollama. You keep the exact same OpenAI SDK. You swap one URL.
         </p>
 
         <h2>Side-by-side comparison</h2>
@@ -68,7 +68,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
               </tr>
               <tr>
                 <td>Models available</td>
-                <td class="freellm-col">32+ (Llama 3.3 70B, Gemini 2.5 Pro, GPT-4o-mini via GitHub Models, Mistral, Cerebras)</td>
+                <td class="freellm-col">12 hosted (GPT-OSS 120B via Groq, Gemini 3.5 Flash-Lite, Nemotron 3 Ultra 550B, Llama 3.3 70B via Cloudflare), plus local Ollama</td>
                 <td>GPT-4o, GPT-4o-mini, o1, o3 and others</td>
               </tr>
               <tr>
@@ -78,7 +78,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
               </tr>
               <tr>
                 <td>Rate limits</td>
-                <td class="freellm-col">~450 req/min (3 keys x 8 providers, automatic failover)</td>
+                <td class="freellm-col">Each provider's free-tier limit, combined via automatic failover</td>
                 <td>Tier-based, increases with spend</td>
               </tr>
               <tr>
@@ -93,7 +93,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
               </tr>
               <tr>
                 <td>Automatic failover</td>
-                <td class="freellm-col yes">Yes (8 providers)</td>
+                <td class="freellm-col yes">Yes (5 providers)</td>
                 <td class="no">No</td>
               </tr>
               <tr>
@@ -110,7 +110,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openai/";
           OpenAI's API makes more sense in these situations:
         </p>
         <ul>
-          <li>You need GPT-4o full, o1, or o3 specifically. FreeLLM's free tiers do not include those models.</li>
+          <li>You need GPT-4o, o1, or o3 specifically. FreeLLM's free tiers do not include those models.</li>
           <li>You need a guaranteed uptime SLA. Free-tier providers do not offer one.</li>
           <li>You are running production traffic where a 429 or cold-start is not acceptable.</li>
           <li>You want a single vendor to call for support.</li>

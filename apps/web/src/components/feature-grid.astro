@@ -4,17 +4,17 @@
 const features = [
   {
     title: "Drop-in OpenAI SDK",
-    desc: "Change one line. Your base URL. Your existing OpenAI SDK code keeps working against eight providers.",
+    desc: "Change one line. Your base URL. Your existing OpenAI SDK code keeps working against five providers.",
     icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg>`,
   },
   {
     title: "Automatic failover",
-    desc: "Groq rate-limited? Your request silently routes to Gemini, then Mistral, then Cerebras. You stop seeing 429s.",
+    desc: "Groq rate-limited? Your request silently routes to Cloudflare, then Gemini, then NVIDIA NIM. You stop seeing 429s.",
     icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
   },
   {
     title: "Multi-key rotation",
-    desc: "Set GROQ_API_KEY=k1,k2,k3 and stack multiple keys per provider. Each key gets its own rate-limit budget.",
+    desc: "Set GROQ_API_KEY=k1,k2,k3 and FreeLLM rotates across them, tracking each key separately. Provider limits are per account, so extra keys only help if they come from separate accounts.",
     icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`,
   },
   {

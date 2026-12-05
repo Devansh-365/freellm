@@ -23,12 +23,12 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
     <title>FreeLLM with Groq: Route past rate limits automatically</title>
     <meta
       name="description"
-      content="FreeLLM includes Groq as one of 8 providers and automatically routes away when Groq rate-limits. Stack 3 Groq keys for 3x the free RPM."
+      content="FreeLLM includes Groq as one of 5 providers and automatically routes to Cloudflare, Gemini, or NVIDIA NIM when Groq rate-limits."
     />
     <meta property="og:title" content="FreeLLM with Groq: Route past rate limits automatically" />
     <meta
       property="og:description"
-      content="FreeLLM includes Groq as one of 8 providers and automatically routes away when Groq rate-limits. Stack 3 Groq keys for 3x the free RPM."
+      content="FreeLLM includes Groq as one of 5 providers and automatically routes to Cloudflare, Gemini, or NVIDIA NIM when Groq rate-limits."
     />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:url" content={canonicalURL} />
@@ -43,14 +43,14 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
         <span class="page-eyebrow">rate limits</span>
         <h1>Beyond Groq alone: route past rate limits</h1>
         <p class="lead">
-          Groq is fast. Its free tier is capped at around 30 req/min per key. When you hit that
-          cap, requests fail with a 429. FreeLLM includes Groq as one of 8 providers and
+          Groq is fast. Its free plan is capped at 30 req/min and 1,000 req/day per organization. When you hit that
+          cap, requests fail with a 429. FreeLLM includes Groq as one of 5 providers and
           routes elsewhere when Groq rate-limits, so you keep getting responses.
         </p>
 
         <h2>What FreeLLM adds on top of Groq</h2>
         <p>
-          FreeLLM does not replace Groq. It wraps it along with 7 other providers and adds
+          FreeLLM does not replace Groq. It wraps it along with 4 other providers and adds
           three things that make the free tier actually usable at scale.
         </p>
 
@@ -58,14 +58,15 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
           <div class="feature-item">
             <span class="feature-label">Multi-key rotation</span>
             <span class="feature-desc">
-              Add 3 Groq API keys and FreeLLM round-robins across them. You get roughly
-              90 req/min from Groq alone, without any changes to your application code.
+              Add several Groq API keys and FreeLLM round-robins across them, cooling down only
+              the key that hit a 429. Groq limits are per organization, so keys from one
+              organization share a single 30 req/min budget.
             </span>
           </div>
           <div class="feature-item">
             <span class="feature-label">Automatic failover</span>
             <span class="feature-desc">
-              When Groq returns a 429, the next request goes to Gemini, Mistral, Cerebras,
+              When Groq returns a 429, the next request goes to Cloudflare, Gemini, NVIDIA NIM,
               or whichever provider has capacity. Your app sees a successful response.
             </span>
           </div>
@@ -91,14 +92,14 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
             </thead>
             <tbody>
               <tr>
-                <td>Rate limit (single key)</td>
-                <td class="freellm-col">~30 req/min per key</td>
-                <td>~30 req/min</td>
+                <td>Groq free plan limit</td>
+                <td class="freellm-col">30 req/min per organization</td>
+                <td>30 req/min per organization</td>
               </tr>
               <tr>
-                <td>Max throughput with key stacking</td>
-                <td class="freellm-col yes">~450 req/min (8 providers, 3 keys each)</td>
-                <td>~90 req/min (3 keys, manual rotation)</td>
+                <td>When the Groq limit is reached</td>
+                <td class="freellm-col yes">Next provider answers</td>
+                <td>429 until the window resets</td>
               </tr>
               <tr>
                 <td>Failover on 429</td>
@@ -112,7 +113,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
               </tr>
               <tr>
                 <td>Providers</td>
-                <td class="freellm-col yes">8 (Groq, Gemini, Mistral, Cerebras, and more)</td>
+                <td class="freellm-col yes">5 (Groq, Gemini, NVIDIA NIM, Cloudflare, Ollama)</td>
                 <td>1</td>
               </tr>
               <tr>
@@ -126,7 +127,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
 
         <h2>If you only need Groq</h2>
         <p>
-          If you never hit rate limits and only want Llama models via Groq, using Groq directly
+          If you never hit rate limits and only want models from Groq, using Groq directly
           is the simpler choice. There is no gateway to deploy, no extra latency from an
           intermediate service, and no configuration to maintain. Keep it simple when simple works.
         </p>
@@ -140,8 +141,8 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
           a Groq 429 is invisible to your application.
         </p>
         <ul>
-          <li>Stack multiple Groq keys. FreeLLM rotates across them without any logic in your app.</li>
-          <li>When Groq is saturated, Gemini, Mistral, and Cerebras take over. Same model family, similar output quality.</li>
+          <li>Add multiple Groq keys. FreeLLM rotates across them without any logic in your app.</li>
+          <li>When Groq is saturated, Cloudflare, Gemini, and NVIDIA NIM take over. Different models, same OpenAI-compatible response format.</li>
           <li>Response caching cuts repeat requests to around 23ms. Groq never sees them.</li>
         </ul>
 
@@ -164,7 +165,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
         </div>
 
         <div class="code-shell">
-          <div class="code-label">python — after (FreeLLM, routes through Groq + 7 others)</div>
+          <div class="code-label">python — after (FreeLLM, routes through Groq + 4 others)</div>
           <pre><code><span class="token-keyword">from</span> <span class="token-var">openai</span> <span class="token-keyword">import</span> <span class="token-var">OpenAI</span>
 
 <span class="token-var">client</span> = <span class="token-var">OpenAI</span>(
@@ -174,7 +175,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/groq/";
         </div>
 
         <div class="cta-block">
-          <p>Deploy FreeLLM in 2 minutes. Add your Groq keys and 7 other providers. Route past rate limits automatically.</p>
+          <p>Deploy FreeLLM in 2 minutes. Add your Groq keys and 4 other providers. Route past rate limits automatically.</p>
           <a href="/quickstart/" class="btn-primary">Deploy FreeLLM in 2 minutes</a>
           <div class="cta-links">
             <a href="https://github.com/Devansh-365/freellm" class="btn-ghost">Star on GitHub</a>

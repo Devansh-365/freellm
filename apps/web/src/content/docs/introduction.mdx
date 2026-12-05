@@ -1,17 +1,17 @@
 ---
 title: Introduction
-description: You shouldn't need a credit card to call an LLM. FreeLLM is an OpenAI-compatible gateway across 6 free providers.
+description: You shouldn't need a credit card to call an LLM. FreeLLM is an OpenAI-compatible gateway across 5 free providers.
 ---
 
-**FreeLLM** is an OpenAI-compatible gateway that stitches **6 free LLM providers** (Groq, Gemini, Mistral, Cerebras, NVIDIA NIM, and Ollama) into a single endpoint. Automatic failover, multi-key rotation, response caching, and a real-time dashboard. Zero dollars.
+**FreeLLM** is an OpenAI-compatible gateway that stitches **5 free LLM providers** (Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, and Ollama) into a single endpoint. Automatic failover, multi-key rotation, response caching, and a real-time dashboard. Zero dollars.
 
-![FreeLLM dashboard showing live request tracking across 6 LLM providers](/dashboard-demo.gif)
+![FreeLLM dashboard showing live request tracking across 5 LLM providers](/dashboard-demo.gif)
 
 ## Why this exists
 
-Every major provider has a free tier. Groq, Gemini, Mistral, Cerebras, NVIDIA. All of them.
+Plenty of major providers still have a free tier. Groq, Gemini, NVIDIA, Cloudflare.
 
-But using them is painful. Each one ships its own SDK. Each one has its own rate limits. Each one goes down at the worst possible time. So you end up writing provider-switching logic, handling 429s, and babysitting API keys across five different dashboards.
+But using them is painful. Each one ships its own SDK. Each one has its own rate limits. Each one goes down at the worst possible time. So you end up writing provider-switching logic, handling 429s, and babysitting API keys across four different dashboards.
 
 I built FreeLLM because I was tired of paying OpenAI $20 to test a prompt I'd run 30 times in an afternoon.
 
@@ -26,8 +26,8 @@ That's the entire migration.
 ## What you get
 
 - **Drop-in OpenAI SDK.** Swap your base URL. Keep your code.
-- **Automatic failover.** Groq rate-limited? Routes to Gemini, then Mistral, then Cerebras.
-- **Multi-key rotation.** Stack `GROQ_API_KEY=k1,k2,k3` to triple your free capacity.
+- **Automatic failover.** Groq rate-limited? Routes to Cloudflare, then Gemini, then NVIDIA NIM.
+- **Multi-key rotation.** Set `GROQ_API_KEY=k1,k2,k3` and a 429 on one key only cools down that key.
 - **Response caching.** Identical prompts return in ~23ms with zero quota burn. 9× faster than the cold path.
 - **Token tracking.** Rolling 24h token counts per provider, so you always know how much of your free budget is left.
 - **Three meta-models.** `free-fast` for speed, `free-smart` for reasoning, `free` for max uptime.
@@ -38,7 +38,7 @@ That's the entire migration.
 ## Where to go next
 
 - **[Quickstart](/quickstart/)**: deploy your gateway in 2 minutes
-- **[Multi-key rotation](/features/multi-key/)**: the killer feature, stack free tiers
+- **[Multi-key rotation](/features/multi-key/)**: rotate keys with per-key cooldowns
 - **[Response caching](/features/caching/)**: duplicate prompts return in 23ms with zero quota burn
 - **[Token usage tracking](/features/token-usage/)**: never lose track of your free budget
 - **[API reference](/reference/api/)**: every endpoint, fully documented
