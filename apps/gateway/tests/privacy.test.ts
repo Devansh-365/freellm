@@ -6,6 +6,7 @@ import {
   policiesAllowedBy,
   providerSatisfiesPrivacy,
 } from "../src/routing/privacy.js";
+import { ProviderRegistry } from "../src/routing/registry.js";
 
 describe("parsePrivacyHeader", () => {
   it("returns 'any' when header is missing or empty", () => {
@@ -126,12 +127,20 @@ describe("daysSinceVerified", () => {
 
 describe("PROVIDER_PRIVACY catalog coverage", () => {
   // The catalog must cover every provider id the gateway actually ships.
-  // Update both the catalog and this list when adding a new provider.
-  const EXPECTED_IDS = ["groq", "gemini", "nim", "cloudflare", "ollama"];
+  // The ids come from the registry itself, so a provider added there
+  // without a privacy entry fails this test. getAll() returns every
+  // registered provider whether or not its env keys are set.
+  const shippedIds = new ProviderRegistry().getAll().map((p) => p.id);
 
-  it("has an entry for every shipped provider id", () => {
-    for (const id of EXPECTED_IDS) {
-      expect(PROVIDER_PRIVACY[id]).toBeDefined();
+  it("reads at least the original five providers from the registry", () => {
+    expect(shippedIds).toEqual(
+      expect.arrayContaining(["groq", "gemini", "nim", "cloudflare", "ollama"]),
+    );
+  });
+
+  it("has an entry for every provider in the registry", () => {
+    for (const id of shippedIds) {
+      expect(PROVIDER_PRIVACY[id], `PROVIDER_PRIVACY.${id}`).toBeDefined();
     }
   });
 
