@@ -162,12 +162,12 @@ export default function Quickstart() {
               },
               {
                 id: "free-fast",
-                desc: "Groq → Cloudflare → Gemini → NVIDIA NIM → Ollama",
+                desc: "Groq → Cloudflare → Gemini → NVIDIA NIM → Amazon Nova → OpenRouter → Z.ai → Requesty → Kilo → Ollama",
                 note: "Optimized for speed",
               },
               {
                 id: "free-smart",
-                desc: "Gemini → NVIDIA NIM → Groq → Cloudflare → Ollama",
+                desc: "Gemini → NVIDIA NIM → Groq → Cloudflare → Amazon Nova → OpenRouter → Z.ai → Requesty → Kilo → Ollama",
                 note: "Optimized for quality",
               },
             ].map((m) => (

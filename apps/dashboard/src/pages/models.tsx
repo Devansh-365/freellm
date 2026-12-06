@@ -32,6 +32,11 @@ const PROVIDER_LABELS: Record<string, string> = {
   gemini: "Gemini",
   nim: "NVIDIA NIM",
   cloudflare: "Cloudflare Workers AI",
+  nova: "Amazon Nova",
+  openrouter: "OpenRouter",
+  zai: "Z.ai (Zhipu)",
+  requesty: "Requesty",
+  kilo: "Kilo Gateway",
   ollama: "Ollama",
 };
 
@@ -61,7 +66,19 @@ export default function Models() {
     return acc;
   }, {});
 
-  const providerOrder = ["freellm", "groq", "gemini", "nim", "cloudflare", "ollama"];
+  const providerOrder = [
+    "freellm",
+    "groq",
+    "gemini",
+    "nim",
+    "cloudflare",
+    "nova",
+    "openrouter",
+    "zai",
+    "requesty",
+    "kilo",
+    "ollama",
+  ];
   const sortedGroups = Object.entries(grouped).sort(([a], [b]) => {
     const ai = providerOrder.indexOf(a);
     const bi = providerOrder.indexOf(b);

@@ -31,6 +31,19 @@ This table is FreeLLM's current understanding of each provider's free-tier data 
 | Ollama | local | 2026-04-09 | [github.com/ollama/ollama](https://github.com/ollama/ollama) |
 | Gemini | free-tier trains | 2026-12-06 | [ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms) |
 | NVIDIA NIM | free-tier trains | 2026-12-06 | [NVIDIA API Trial Terms of Service (PDF), section 3.3](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) |
+| Amazon Nova | free-tier trains | 2026-12-06 | [nova.amazon.com/dev](https://nova.amazon.com/dev) |
+| OpenRouter | free-tier trains | 2026-12-06 | [openrouter.ai/terms](https://openrouter.ai/terms) |
+| Z.ai | free-tier trains | 2026-12-06 | [docs.z.ai/legal-agreement/privacy-policy](https://docs.z.ai/legal-agreement/privacy-policy) |
+| Requesty | free-tier trains | 2026-12-06 | [requesty.ai/terms](https://www.requesty.ai/terms) |
+| Kilo Gateway | free-tier trains | 2026-12-06 | [kilo.ai/terms](https://kilo.ai/terms) |
+
+Every provider added in v2.2.0 is `free-tier trains`, so `X-FreeLLM-Privacy: no-training` still routes only to Groq, Cloudflare and Ollama. What each one does with free-tier prompts:
+
+- **Amazon Nova.** Amazon keeps your Nova prompts and may use them, including through human review, to improve its models. There is no opt-out.
+- **OpenRouter.** OpenRouter says it does not train on prompts, but about half of the upstreams behind its free models may. Routing by data policy is not available on its free plan.
+- **Z.ai.** The privacy policy lists model training as a purpose. Its data processing terms say API content is not saved, but with no opt-out FreeLLM labels it conservatively.
+- **Requesty.** Its terms let it use free-plan requests to some models to improve its service.
+- **Kilo Gateway.** Kilo's own model list marks every free model as possibly training on your prompts.
 
 ## What the policy labels mean
 

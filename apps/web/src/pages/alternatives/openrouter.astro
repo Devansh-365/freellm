@@ -23,12 +23,12 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
     <title>FreeLLM vs OpenRouter: Self-hosted, no credits required</title>
     <meta
       name="description"
-      content="FreeLLM is a self-hosted alternative to OpenRouter. Your API keys and prompts stay on your own infrastructure. Zero per-request cost."
+      content="FreeLLM is a self-hosted alternative to OpenRouter that can also use OpenRouter's free models as one fallback. Your API keys stay on your own infrastructure. Zero per-request cost."
     />
     <meta property="og:title" content="FreeLLM vs OpenRouter: Self-hosted, no credits required" />
     <meta
       property="og:description"
-      content="FreeLLM is a self-hosted alternative to OpenRouter. Your API keys and prompts stay on your own infrastructure. Zero per-request cost."
+      content="FreeLLM is a self-hosted alternative to OpenRouter that can also use OpenRouter's free models as one fallback. Your API keys stay on your own infrastructure. Zero per-request cost."
     />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:url" content={canonicalURL} />
@@ -45,8 +45,9 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
         <p class="lead">
           Both aggregate multiple LLM providers behind one OpenAI-compatible API. The key difference
           is where your keys and data live. OpenRouter is a managed cloud service that proxies your
-          requests through their infrastructure. FreeLLM runs on your own infra, so your prompts and
-          API keys never leave your servers.
+          requests through their infrastructure. FreeLLM runs on your own infra: your API keys stay
+          on your servers, and each prompt goes only to the provider that answers it. FreeLLM can
+          also use OpenRouter's free models as one of those providers.
         </p>
 
         <h2>Side-by-side comparison</h2>
@@ -72,9 +73,14 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
                 <td>Managed cloud (their servers)</td>
               </tr>
               <tr>
-                <td>Data stays on your infra</td>
+                <td>Keys and request logs stay on your infra</td>
                 <td class="freellm-col yes">Yes</td>
                 <td class="no">No</td>
+              </tr>
+              <tr>
+                <td>Where prompts go</td>
+                <td class="freellm-col">Straight to the provider that answers (local Ollama keeps them on your machine)</td>
+                <td>Through OpenRouter to the upstream provider</td>
               </tr>
               <tr>
                 <td>Setup time</td>
@@ -83,7 +89,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
               </tr>
               <tr>
                 <td>Number of providers</td>
-                <td class="freellm-col">5 providers (4 free tiers + local Ollama)</td>
+                <td class="freellm-col">10 providers (9 hosted free tiers + local Ollama), including OpenRouter's free models</td>
                 <td>100+ providers (paid and free)</td>
               </tr>
               <tr>
@@ -112,7 +118,7 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
         <ul>
           <li>You need paid models like GPT-4o, Claude 3.5 Sonnet, or Gemini Ultra. FreeLLM only covers free tiers.</li>
           <li>You do not want to manage infrastructure. OpenRouter is fully managed and requires no deploy step.</li>
-          <li>You need access to providers beyond the 5 FreeLLM ships with.</li>
+          <li>You need access to providers beyond the 10 FreeLLM ships with.</li>
           <li>You are fine with your prompts transiting OpenRouter's servers.</li>
         </ul>
 
@@ -123,10 +129,32 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
           FreeLLM fits better when any of these apply:
         </p>
         <ul>
-          <li>You want your prompts and API keys to stay on servers you control. Useful when working with sensitive data or internal tooling.</li>
+          <li>You want your API keys on servers you control and a say in which providers see your prompts. Send <code>X-FreeLLM-Privacy: no-training</code> to route sensitive requests only to Groq, Cloudflare or local Ollama.</li>
           <li>You need zero recurring cost. No credits, no per-token markup, no surprise bills.</li>
-          <li>You are building something where data residency matters, such as internal enterprise tools or regulated industries.</li>
+          <li>You need prompts to stay on your own hardware. With only local Ollama enabled, nothing leaves your machine.</li>
           <li>You want circuit breakers, response caching (~23ms cache hits), and virtual sub-keys without building them yourself.</li>
+        </ul>
+
+        <hr class="divider" />
+
+        <h2>Using OpenRouter as a FreeLLM fallback</h2>
+        <p>
+          The two are not either-or. FreeLLM can use OpenRouter's <code>:free</code> models as one
+          fallback among several. Set <code>OPENROUTER_API_KEY</code> and FreeLLM adds OpenRouter to
+          the failover order, after Groq, Cloudflare, Gemini, NVIDIA NIM and Amazon Nova. It reads
+          the current free model list from OpenRouter at startup.
+        </p>
+        <p>
+          When FreeLLM sends a request to OpenRouter, the prompt goes to OpenRouter and to the
+          upstream provider that serves the model. OpenRouter says it does not train on prompts, but
+          about half of the upstreams behind its free models may. FreeLLM therefore labels OpenRouter
+          <code>free-tier-trains</code> and skips it for requests sent with
+          <code>X-FreeLLM-Privacy: no-training</code>.
+        </p>
+        <ul>
+          <li>Free limits: 20 requests a minute and 50 a day, or 1,000 a day after a one-time $10 credit purchase.</li>
+          <li>OpenRouter's terms forbid multiple accounts to get around limits, and reselling API access. Use your own account.</li>
+          <li>The same rule applies to every hosted provider: a prompt stays on your server only when local Ollama answers it.</li>
         </ul>
 
         <hr class="divider" />
@@ -235,6 +263,13 @@ const canonicalURL = "https://freellms.vercel.app/alternatives/openrouter/";
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .alt-page p code,
+  .alt-page li code {
+    font-family: "Geist Mono", monospace;
+    font-size: 0.875em;
+    color: hsl(158, 50%, 65%);
   }
 
   .alt-page ul li {

@@ -52,6 +52,11 @@ body:
         - Gemini
         - NVIDIA NIM
         - Cloudflare Workers AI
+        - Amazon Nova
+        - OpenRouter
+        - Z.ai (Zhipu)
+        - Requesty
+        - Kilo Gateway
         - Ollama
         - Not applicable
         - Don't know

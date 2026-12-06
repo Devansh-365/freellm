@@ -24,7 +24,7 @@ const canonicalURL = "https://freellms.vercel.app/for/developers/";
       name="description"
       content="Stop writing provider-switching logic. FreeLLM handles failover, rate limit retries, circuit breakers, and key rotation so your code doesn't have to."
     />
-    <meta property="og:title" content="FreeLLM for Developers: One endpoint, five LLM providers, zero retry logic" />
+    <meta property="og:title" content="FreeLLM for Developers: One endpoint, 10 LLM providers, zero retry logic" />
     <meta
       property="og:description"
       content="Stop writing provider-switching logic. FreeLLM handles failover, rate limit retries, circuit breakers, and key rotation so your code doesn't have to."
@@ -34,7 +34,7 @@ const canonicalURL = "https://freellms.vercel.app/for/developers/";
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og-image.png" />
-    <title>FreeLLM for Developers: One endpoint, five LLM providers, zero retry logic</title>
+    <title>FreeLLM for Developers: One endpoint, 10 LLM providers, zero retry logic</title>
   </head>
   <body>
     <LandingHeader />
@@ -198,7 +198,7 @@ client = openai.OpenAI(
                   </svg>
                 </div>
                 <h3>It stays on your infra</h3>
-                <p>Self-hosted. Your API keys never leave your servers. No third-party proxy sees your prompts or your keys.</p>
+                <p>Self-hosted. Your API keys stay on your servers, and each prompt goes only to the provider that answers it. If you enable an aggregator such as OpenRouter, Requesty or Kilo Gateway, that aggregator and its upstream see the prompts it serves.</p>
                 <p>MIT licensed so you can read the code, fork it, modify it, or audit it before deploying.</p>
               </div>
             </div>
@@ -237,14 +237,14 @@ client = openai.OpenAI(
               <div class="stat-note">free-fast, free-smart, and free. Pick a strategy, not a provider.</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">12</div>
+              <div class="stat-value">30+</div>
               <div class="stat-label">Hosted models</div>
               <div class="stat-note">Including GPT-OSS 120B, Gemini 4 Hydrogen, and Nemotron 3 Ultra 550B, plus any local Ollama model.</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">5</div>
+              <div class="stat-value">10</div>
               <div class="stat-label">Providers</div>
-              <div class="stat-note">Groq, Gemini, NVIDIA NIM, Cloudflare, Ollama.</div>
+              <div class="stat-note">Groq, Gemini, NVIDIA NIM, Cloudflare, Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo Gateway, Ollama.</div>
             </div>
           </div>
         </div>

@@ -1,4 +1,6 @@
 ---
+// optIn: off until the operator turns it on, even with a key (Kilo needs no key).
+// trains: privacy label free-tier-trains (apps/gateway/src/routing/privacy.ts).
 const providers = [
   {
     name: "Groq",
@@ -8,17 +10,55 @@ const providers = [
   {
     name: "Gemini",
     rpm: "~15 req/min per project (Flash-Lite)",
-    models: "Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemma 4 26B and 31B",
+    models:
+      "Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemma 4 26B and 31B",
+    trains: true,
   },
   {
     name: "NVIDIA NIM",
     rpm: "Prototyping trial, limits unpublished",
-    models: "Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL",
+    models:
+      "Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL",
+    trains: true,
   },
   {
     name: "Cloudflare AI",
     rpm: "10,000 Neurons/day per account",
-    models: "Gemma 4 26B, GLM-4.7 Flash, GPT-OSS 120B/20B, Llama 3.3 70B, Mistral Small 3.1, Qwen3.8 27B",
+    models:
+      "Gemma 4 26B, GLM-4.7 Flash, GPT-OSS 120B/20B, Llama 3.3 70B, Mistral Small 3.1, Qwen3.8 27B",
+  },
+  {
+    name: "Amazon Nova",
+    rpm: "20 req/min, 500 req/day per model",
+    models: "Nova 2 Pro, Nova 2 Lite. For experimentation, not production",
+    trains: true,
+  },
+  {
+    name: "OpenRouter",
+    rpm: "20 req/min, 50 req/day (:free models)",
+    models:
+      "Free models found at startup, such as Nemotron 3 Ultra, ERNIE 5.5 Flash and Gemma 4 31B",
+    trains: true,
+  },
+  {
+    name: "Z.ai",
+    rpm: "One request at a time, limits unpublished",
+    models: "GLM-4.7 Flash, GLM-4.6V Flash (vision)",
+    optIn: true,
+    trains: true,
+  },
+  {
+    name: "Requesty",
+    rpm: "20 req/min, 200 req/day per org",
+    models: "Nemotron 3.5 Lightning, Nemotron 3 Ultra, Nemotron 3 Nano Omni, Gemma 4 31B",
+    trains: true,
+  },
+  {
+    name: "Kilo Gateway",
+    rpm: "200 req/hour per IP, no key needed",
+    models: "Free models found at startup, such as kilo-auto/free and Nemotron 3 Ultra",
+    optIn: true,
+    trains: true,
   },
   {
     name: "Ollama",
@@ -31,7 +71,7 @@ const providers = [
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Five free providers</span>
+      <span class="eyebrow">Ten free providers</span>
       <h2>Stitched into one endpoint</h2>
       <p class="lead">
         Sign up for whichever providers you want. Paste the keys into one .env file.
@@ -42,9 +82,13 @@ const providers = [
       {providers.map((p) => (
         <div class="provider-card">
           <div class="provider-card-inner">
-            <h3 class="name">{p.name}</h3>
+            <h3 class="name">
+              {p.name}
+              {p.optIn && <span class="opt-in">Opt-in</span>}
+            </h3>
             <p class="rpm">{p.rpm}</p>
             <p class="models">{p.models}</p>
+            {p.trains && <p class="trains">May train on prompts</p>}
           </div>
         </div>
       ))}
@@ -52,8 +96,39 @@ const providers = [
     <div class="capacity-callout">
       <div class="capacity-callout-inner">
         Limits apply per account, project or organization, not per key.<br />
-        When one provider runs out, <strong>the next one answers</strong>. All <strong>$0</strong>.
+        When one provider runs out, <strong>the next one answers</strong>. All <strong>$0</strong>.<br />
+        Send <code>X-FreeLLM-Privacy: no-training</code> to skip providers that may train on prompts.
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .opt-in {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid hsl(38 90% 55% / 0.35);
+    color: hsl(38 90% 62%);
+    font-family: "Geist Mono", monospace;
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .trains {
+    margin: 0.75rem 0 0;
+    font-family: "Geist Mono", monospace;
+    font-size: 0.6875rem;
+    color: hsl(0 0% 50%);
+  }
+
+  code {
+    font-family: "Geist Mono", monospace;
+    font-size: 0.875em;
+    color: hsl(158 50% 65%);
+  }
+</style>

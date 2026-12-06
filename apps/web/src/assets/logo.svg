@@ -3,7 +3,7 @@
   <circle cx="256" cy="256" r="240" fill="#0F172A"/>
 
   <!-- Abstract routing paths - 5 lines converging to one point -->
-  <!-- Represents 5 providers merging into one endpoint -->
+  <!-- Represents several providers merging into one endpoint -->
 
   <!-- Provider lines (left side, fanning out) -->
   <!-- Groq - orange -->

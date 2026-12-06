@@ -14,7 +14,7 @@
 
 One endpoint. 5 providers. 24+ models. Zero dollars.
 
-FreeLLM is an OpenAI-compatible gateway that routes across Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, and Ollama. When one rate-limits, the next one answers. You stop seeing 429s.
+FreeLLM is an OpenAI-compatible gateway that routes across Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo Gateway, and Ollama. When one rate-limits, the next one answers. You stop seeing 429s.
 
 Every provider's free quota adds up into one pool: **1,000 requests a day per model on Groq alone**, plus Cloudflare's daily allowance, Gemini, and NVIDIA on top. Including GPT-OSS 120B, Llama 3.3 70B, Gemini 4 Hydrogen, and Kimi K3.1 Pro.
 
@@ -73,19 +73,26 @@ The request goes to the fastest available provider. If that one is rate-limited 
 
 ## Supported providers
 
-| Provider | Models | Free tier |
-|----------|--------|---------------------|
-| **Groq** | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | 30 req/min, 1,000 req/day per model |
-| **Gemini** | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemma 4 26B, Gemma 4 31B | Varies by model; about 15 req/min, 500 req/day on Flash-Lite. Free-tier prompts may be used for training and human review |
-| **NVIDIA NIM** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Kimi K3.1 Pro, GLM-5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL | Trial, evaluation only, not for production. Limits not published |
-| **Cloudflare Workers AI** | Gemma 4 26B, GLM-4.7 Flash, GPT-OSS 120B, GPT-OSS 20B, Mistral Small 3.1, Llama 3.3 70B fp8-fast, Qwen3.8 27B | 10,000 Neurons/day shared by all models (about 440 short requests/day on the default Gemma 4 26B) |
-| **Ollama** | Any local model (meta-models prefer `gemma4:e4b`) | Unlimited |
+| Provider | Models | Free tier | Enable with |
+|----------|--------|---------------------|-------------|
+| **Groq** | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | 30 req/min, 1,000 req/day per model | `GROQ_API_KEY` |
+| **Gemini** | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemma 4 26B, Gemma 4 31B | Varies by model; about 15 req/min, 500 req/day on Flash-Lite. Free-tier prompts may be used for training and human review | `GEMINI_API_KEY` |
+| **NVIDIA NIM** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Kimi K3.1 Pro, GLM-5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL | Trial, evaluation only, not for production. Limits not published | `NVIDIA_NIM_API_KEY` |
+| **Cloudflare Workers AI** | Gemma 4 26B, GLM-4.7 Flash, GPT-OSS 120B, GPT-OSS 20B, Mistral Small 3.1, Llama 3.3 70B fp8-fast, Qwen3.8 27B | 10,000 Neurons/day shared by all models (about 440 short requests/day on the default Gemma 4 26B) | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_KEY` |
+| **Amazon Nova** | Nova 2 Pro, Nova 2 Lite | 20 req/min, 500 req/day per model. For experimentation, not production | `NOVA_API_KEY` (opt-in, your own key) |
+| **OpenRouter** | `:free` models, read from OpenRouter's model list at startup (such as Nemotron 3 Ultra, ERNIE 5.5 Flash, Gemma 4 31B) | 20 req/min, 50 req/day (1,000 req/day after a one-time $10 credit purchase) | `OPENROUTER_API_KEY` |
+| **Z.ai** | GLM-4.7 Flash, GLM-4.6V Flash | Limits not published. FreeLLM sends one request at a time | `ZAI_API_KEY` and `ZAI_ENABLED=true` (off by default) |
+| **Requesty** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Nemotron 3 Nano Omni, Gemma 4 31B | 20 req/min, 200 req/day per organization. Requesty calls them "free for now" | `REQUESTY_API_KEY` |
+| **Kilo Gateway** | Free models, read from Kilo's model list at startup (such as `kilo-auto/free`, Nemotron 3 Ultra) | 200 req/hour per IP. No key or account | `KILO_ENABLED=true` (opt-in) |
+| **Ollama** | Any local model (meta-models prefer `gemma4:e4b`) | Unlimited | `OLLAMA_BASE_URL` and `OLLAMA_MODELS` |
 
-Limits apply per account (a Groq organization, a Google Cloud project), not per key. **All $0.** Mistral, Cerebras and GitHub Models were removed in December 2026 because their free API tiers ended.
+Limits apply per account (a Groq organization, a Google Cloud project), not per key; Kilo Gateway's applies per IP address. **All $0.** The Kilo and OpenRouter free lists change often, so FreeLLM reads them at startup and refreshes them every 6 hours. That is why the hosted model count is given as 30+. Mistral, Cerebras and GitHub Models were removed in December 2026 because their free API tiers ended.
 
 NVIDIA's [API trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) allow use "for internal testing and evaluation purposes, not in production." On Gemini's free tier, Google may use your prompts and responses to improve its products and human reviewers may read them, and the free tier is not for serving users in the EEA, UK or Switzerland ([Gemini API terms](https://ai.google.dev/gemini-api/terms)). Gemini 3.1 Flash-Lite shuts down on 2027-05-07.
 
-> Get free keys: [Groq](https://console.groq.com), [Gemini](https://aistudio.google.com), [NVIDIA NIM](https://build.nvidia.com), [Cloudflare Workers AI](https://dash.cloudflare.com)
+Amazon Nova, OpenRouter, Z.ai, Requesty and Kilo Gateway may all keep or train on your prompts. Amazon Nova is for experimentation, not production: Amazon keeps your Nova prompts and may use them, including through human review, to improve its models, and keys may not be shared. Whether Nova keys work outside the US is unverified. OpenRouter says it does not train, but about half of the upstreams behind its free models may. OpenRouter and Requesty forbid multiple accounts to get around limits, and reselling access. Z.ai's [privacy policy](https://docs.z.ai/legal-agreement/privacy-policy) lists model training as a purpose, and its parent company Zhipu has been on the US Entity List since 2025-01-16, so Z.ai is off by default. Whether Requesty's signup needs a card is unverified. Kilo Gateway flags every free model as possibly training on prompts, and everyone behind one IP address shares its 200 req/hour limit.
+
+> Get free keys: [Groq](https://console.groq.com), [Gemini](https://aistudio.google.com), [NVIDIA NIM](https://build.nvidia.com), [Cloudflare Workers AI](https://dash.cloudflare.com), [Amazon Nova](https://nova.amazon.com/dev), [OpenRouter](https://openrouter.ai), [Z.ai](https://z.ai), [Requesty](https://www.requesty.ai). Kilo Gateway needs no key.
 
 ## Quickstart
 
@@ -147,10 +154,12 @@ Don't pick a provider. Pick a strategy.
 | Model | What it does | Use when |
 |-------|--------------|----------|
 | `free` | Rotates across all available providers | You want max uptime |
-| `free-fast` | Lowest-latency provider first (Groq, Cloudflare, Gemini, NIM) | You're building a chatbot or real-time UI |
-| `free-smart` | Most capable provider first (Gemini, NIM, Groq, Cloudflare) | You need stronger reasoning or longer context |
+| `free-fast` | Lowest-latency provider first (Groq, Cloudflare, Gemini, NIM, then Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo, Ollama) | You're building a chatbot or real-time UI |
+| `free-smart` | Most capable provider first (Gemini, NIM, Groq, Cloudflare, then Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo, Ollama) | You need stronger reasoning or longer context |
 
-Need a specific model? Target it directly: `groq/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `nim/moonshotai/kimi-k3.1-pro`.
+Providers you have not enabled are skipped. Local Ollama is always the last fallback.
+
+Need a specific model? Target it directly: `groq/openai/gpt-oss-120b`, `gemini/gemini-3.5-flash-lite`, `nim/moonshotai/kimi-k3.1-pro`, `nova/nova-2-pro-v1`, `zai/glm-4.7-flash`.
 
 ### Multi-key rotation
 
@@ -242,6 +251,13 @@ Not every free tier treats your prompts the same way. Send `X-FreeLLM-Privacy: n
 | Ollama                | local              |
 | Gemini                | free-tier trains   |
 | NVIDIA NIM            | free-tier trains   |
+| Amazon Nova           | free-tier trains   |
+| OpenRouter            | free-tier trains   |
+| Z.ai                  | free-tier trains   |
+| Requesty              | free-tier trains   |
+| Kilo Gateway          | free-tier trains   |
+
+Every provider added in v2.2.0 is free-tier trains, so a `no-training` request still goes only to Groq, Cloudflare or Ollama.
 
 If no configured provider can satisfy the posture for the model you asked for, you get a clean 400 `model_not_supported` up front. Catalog entries carry source URLs and `last_verified` dates; the server warns at boot for any entry older than 90 days.
 
@@ -364,6 +380,9 @@ Vision-capable models across providers:
 | **Gemini** | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemma 4 26B, Gemma 4 31B |
 | **NVIDIA NIM** | MiniMax M3.1 Flash, Nemotron 3.5 Super VL |
 | **Cloudflare** | Gemma 4 26B, Mistral Small 3.1, Qwen3.8 27B |
+| **Amazon Nova** | Nova 2 Pro, Nova 2 Lite |
+| **Z.ai** | GLM-4.6V Flash |
+| **OpenRouter**, **Kilo Gateway** | Read from each model list at startup (for example Nemotron 3.5 Super VL) |
 | **Ollama** | Auto-detected from model name (gemma4, qwen3, llava, moondream, bakllava, etc.) |
 
 If you request a specific model that doesn't support vision (e.g. `groq/openai/gpt-oss-120b`) but include an image, FreeLLM returns a clear 400 error up front — no provider call, no wasted quota.
@@ -375,6 +394,24 @@ Vision responses are never cached (image payloads are large, near-zero repeat ra
 FreeLLM accepts `response_format: { type: "json_object" }` and `{ type: "json_schema", json_schema: { schema: {...} } }` and forwards them to the upstream provider. Most providers support this natively. For NVIDIA NIM, which uses a proprietary `guided_json` parameter instead, FreeLLM translates the standard format automatically so you don't have to special-case your code per provider.
 
 When a JSON-mode response hits `max_tokens` and the output is almost certainly broken (missing closing brackets, truncated strings), the response carries a `X-FreeLLM-Warning: json-possibly-truncated` header. When a `json_schema` response fails schema validation, the response carries `X-FreeLLM-Warning: schema-validation-failed`. You'll know before you try to parse it.
+
+### Provider configuration
+
+Each key variable accepts one key or a comma-separated list of keys from your own account. Set at least one provider.
+
+| Variable | What it does |
+|----------|--------------|
+| `GROQ_API_KEY` | Enables Groq. |
+| `GEMINI_API_KEY` | Enables Gemini. |
+| `NVIDIA_NIM_API_KEY` | Enables NVIDIA NIM. |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_KEY` | Enable Cloudflare Workers AI. Both are required. |
+| `NOVA_API_KEY` | Enables Amazon Nova. Opt-in, for experimentation only. |
+| `OPENROUTER_API_KEY` | Enables OpenRouter's `:free` models. |
+| `REQUESTY_API_KEY` | Enables Requesty's free models. |
+| `ZAI_API_KEY` | Your Z.ai key. Does not enable Z.ai on its own. |
+| `ZAI_ENABLED` | Set to `true`, together with `ZAI_API_KEY`, to enable Z.ai. Off by default. |
+| `KILO_ENABLED` | Set to `true` to enable Kilo Gateway. No key needed. Off by default. |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODELS` | Your Ollama host and the models you have pulled. |
 
 ### Securing your gateway
 

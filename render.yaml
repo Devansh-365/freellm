@@ -21,6 +21,21 @@ services:
         sync: false
       - key: CLOUDFLARE_API_KEY
         sync: false
+      # Optional providers that may train on prompts -- read their terms first
+      - key: NOVA_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: REQUESTY_API_KEY
+        sync: false
+      # Z.ai stays off unless ZAI_ENABLED=true and ZAI_API_KEY is set
+      - key: ZAI_API_KEY
+        sync: false
+      - key: ZAI_ENABLED
+        sync: false
+      # Kilo needs no key and stays off unless KILO_ENABLED=true
+      - key: KILO_ENABLED
+        sync: false
       # Optional security settings
       - key: FREELLM_API_KEY
         sync: false

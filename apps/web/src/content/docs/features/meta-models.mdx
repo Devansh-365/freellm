@@ -8,8 +8,10 @@ Don't pick a provider. Pick a strategy. FreeLLM exposes three meta-models that r
 | Model | Strategy | Best For |
 |-------|----------|----------|
 | `free` | Round-robin across all available providers | Maximum uptime |
-| `free-fast` | Latency-priority: Groq → Cloudflare → Gemini → NIM → Ollama | Real-time chatbots, low latency UIs |
-| `free-smart` | Capability-priority: Gemini → NIM → Groq → Cloudflare → Ollama | Complex reasoning, longer context |
+| `free-fast` | Latency-priority: Groq → Cloudflare → Gemini → NIM → Amazon Nova → OpenRouter → Z.ai → Requesty → Kilo → Ollama | Real-time chatbots, low latency UIs |
+| `free-smart` | Capability-priority: Gemini → NIM → Groq → Cloudflare → Amazon Nova → OpenRouter → Z.ai → Requesty → Kilo → Ollama | Complex reasoning, longer context |
+
+A provider that is not enabled is skipped. Amazon Nova, OpenRouter, Z.ai, Requesty and Kilo Gateway come after the original four hosted providers in both orders. All five may train on prompts, and Kilo and Z.ai are opt-in. Local Ollama is always the last fallback. Send `X-FreeLLM-Privacy: no-training` to limit any meta-model to Groq, Cloudflare and Ollama.
 
 ## Direct provider targeting
 
@@ -23,6 +25,11 @@ nim/nvidia/nemotron-3.5-lightning-30b-a3b
 nim/nvidia/nemotron-3-ultra-550b-a55b
 nim/moonshotai/kimi-k3.1-pro
 cloudflare/@cf/google/gemma-4-26b-a4b-it
+nova/nova-2-pro-v1
+openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+zai/glm-4.7-flash
+requesty/google/gemma-4-31b-it
+kilo/kilo-auto/free
 ```
 
 When you target a specific provider model, FreeLLM still applies multi-key rotation, circuit breakers, and rate-limit tracking. You just lose the cross-provider failover.

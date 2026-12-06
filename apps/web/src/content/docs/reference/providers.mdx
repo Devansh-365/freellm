@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: All 5 supported LLM providers with their free tier limits and signup links.
+description: All 10 supported LLM providers with their free tier limits and signup links.
 ---
 
 | Provider | Free Tier | Models | Get a Key |
@@ -9,9 +9,16 @@ description: All 5 supported LLM providers with their free tier limits and signu
 | **Gemini** | Per Google Cloud project, varies by model (shown in AI Studio; about 15 req/min, 500 req/day for Flash-Lite). Free-tier prompts may be used for training and human review | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite (shuts down 2027-05-07), Gemma 4 26B, Gemma 4 31B | [aistudio.google.com](https://aistudio.google.com) |
 | **NVIDIA NIM** | Trial for internal testing and evaluation only, not for production. Per-model limits not published | Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL 120B | [build.nvidia.com](https://build.nvidia.com) |
 | **Cloudflare Workers AI** | 10,000 Neurons/day per account, shared by all models (resets 00:00 UTC) | Gemma 4 26B (default), GLM-4.7 Flash, GPT-OSS 120B, GPT-OSS 20B, Mistral Small 3.1, Llama 3.3 70B, Qwen3.8 27B | [dash.cloudflare.com](https://dash.cloudflare.com) |
+| **Amazon Nova** | Opt-in with your own key. 20 req/min, 500 req/day per model. For experimentation, not production | Nova 2 Pro, Nova 2 Lite (both accept images) | [nova.amazon.com/dev](https://nova.amazon.com/dev) |
+| **OpenRouter** | `:free` models only: 20 req/min, 50 req/day per account (1,000 req/day after a one-time $10 credit purchase) | `:free` models discovered at startup, such as Nemotron 3 Ultra 550B, ERNIE 5.5 Flash, Nemotron 3.5 Super VL and Gemma 4 31B | [openrouter.ai](https://openrouter.ai) |
+| **Z.ai** | Off by default. Limits not published; FreeLLM sends one request at a time | GLM-4.7 Flash, GLM-4.6V Flash (vision) | [z.ai](https://z.ai) |
+| **Requesty** | 20 req/min, 200 req/day per organization, across all free models. Requesty calls them "free for now" | Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Nemotron 3 Nano Omni 30B, Gemma 4 31B | [requesty.ai](https://www.requesty.ai) |
+| **Kilo Gateway** | Opt-in, no key and no account. 200 req/hour per IP | Free models discovered at startup, such as `kilo-auto/free`, Nemotron 3 Ultra 550B and ERNIE 5.5 Flash | No key needed ([kilo.ai](https://kilo.ai)) |
 | **Ollama** | Unlimited (local) | Any local model (meta-models prefer `gemma4:e4b`) | [ollama.com](https://ollama.com) |
 
-**Combined free capacity:** 24 hosted models plus any local Ollama model, all $0. Limits are counted per account, organization or project, not per key, so extra keys from the same account add no capacity (see [Multi-Key Rotation](/features/multi-key/)).
+**Combined free capacity:** 30+ hosted models plus any local Ollama model, all $0. The exact count depends on which providers you enable and on the Kilo and OpenRouter free lists, which FreeLLM reads at startup. Limits are counted per account, organization or project, not per key, so extra keys from the same account add no capacity (see [Multi-Key Rotation](/features/multi-key/)).
+
+Amazon Nova, OpenRouter, Z.ai, Requesty and Kilo Gateway are all labeled `free-tier-trains`: each may keep your prompts or use them for training. A request sent with `X-FreeLLM-Privacy: no-training` still routes only to Groq, Cloudflare and Ollama.
 
 ## Terms to know
 
@@ -19,6 +26,11 @@ description: All 5 supported LLM providers with their free tier limits and signu
 - **Gemini** free tier: Google may use your prompts and responses to improve its products, and human reviewers may read them, so do not send sensitive or personal data. The free tier is also not for serving users in the EEA, UK or Switzerland. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
 - **Gemini 3.1 Flash-Lite** shuts down on 2027-05-07. Google names `gemini-3.5-flash-lite`, which FreeLLM already serves, as its replacement.
 - **Groq** applies limits per organization, and its [Acceptable Use Policy](https://console.groq.com/docs/legal/ai-policy) prohibits using multiple accounts or organizations to exceed them. Use keys from your own organization only.
+- **Amazon Nova** is meant for experimentation, not production. Amazon keeps your Nova prompts and may use them, including through human review, to improve its models. Keys may not be shared with others. Whether keys work outside the US is unverified.
+- **OpenRouter** forbids creating multiple accounts to get around limits, and reselling API access. OpenRouter says it does not train on prompts, but about half of the upstreams behind its free models may.
+- **Z.ai**: the [privacy policy](https://docs.z.ai/legal-agreement/privacy-policy) lists model training as a purpose. Z.ai's parent company, Zhipu, has been on the US Entity List since 2025-01-16. Its [terms](https://docs.z.ai/legal-agreement/terms-of-use) also contain broad clauses on third-party software and on redirecting traffic. It is unclear whether they cover a self-hosted gateway, so read them before you enable Z.ai.
+- **Requesty** allows one account per person or company. Its [terms](https://www.requesty.ai/terms) let it use free-plan requests to some models to improve its service. Whether signup needs a card is unverified.
+- **Kilo Gateway** marks every free model as possibly training on your prompts. Its limit is per IP address, so a shared server splits one 200 req/hour budget among everyone using it.
 
 ## Adding API keys
 
@@ -30,11 +42,47 @@ GEMINI_API_KEY=AI...
 NVIDIA_NIM_API_KEY=nvapi-...
 CLOUDFLARE_ACCOUNT_ID=...
 CLOUDFLARE_API_KEY=...
+NOVA_API_KEY=...       # opt-in, for experimentation only
+OPENROUTER_API_KEY=sk-or-...
+REQUESTY_API_KEY=...
+ZAI_API_KEY=...
+ZAI_ENABLED=true       # Z.ai stays off without this, even with a key
+KILO_ENABLED=true      # Kilo needs no key, but stays off without this
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODELS=gemma4:e4b
 ```
 
-Only the providers with valid keys are enabled at runtime. You don't need to provide all five.
+A provider is enabled when its key is set, with two exceptions. Kilo Gateway needs no key and turns on only with `KILO_ENABLED=true`. Z.ai needs both `ZAI_API_KEY` and `ZAI_ENABLED=true`. You don't need to configure every provider; meta-models skip the ones that are not enabled.
+
+## Amazon Nova
+
+Sign in with an Amazon.com account at [nova.amazon.com/dev](https://nova.amazon.com/dev) to create a key, then set `NOVA_API_KEY`. FreeLLM serves `nova/nova-2-pro-v1` and `nova/nova-2-lite-v1`. Each has its own 20 req/min and 500 req/day limit. Nova accepts `tool_choice` values of `auto`, `required` and `none` only, so FreeLLM sends a named function choice as `required` with only that function in `tools`.
+
+## OpenRouter
+
+Create a free account at [openrouter.ai](https://openrouter.ai) and set `OPENROUTER_API_KEY`. FreeLLM uses only models whose ID ends in `:free`, such as `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`. OpenRouter counts failed attempts toward the daily cap, and its free models can be less reliable than a direct provider, so OpenRouter sits late in the failover order.
+
+## Z.ai
+
+Z.ai is off by default. To turn it on, create a key at [z.ai](https://z.ai) (email, Google or GitHub signup) and set both `ZAI_API_KEY` and `ZAI_ENABLED=true`. FreeLLM serves `zai/glm-4.7-flash` and `zai/glm-4.6v-flash`, which accepts images. The model IDs follow Z.ai's docs and have not been confirmed with a live key.
+
+Z.ai does not publish free-tier limits, and third parties report one concurrent request. FreeLLM sends Z.ai one request at a time and lets up to three more wait. Further requests fail over to the next provider straight away.
+
+## Requesty
+
+Create an organization at [requesty.ai](https://www.requesty.ai) and set `REQUESTY_API_KEY`. FreeLLM serves the 4 models Requesty's public catalog prices at $0: `requesty/nvidia/nemotron-3.5-lightning-30b-a3b`, `requesty/nvidia/nemotron-3-ultra-550b-a55b`, `requesty/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` and `requesty/google/gemma-4-31b-it`. The 200 req/day limit is shared by all four.
+
+## Kilo Gateway
+
+Kilo serves its free models without a key or an account. FreeLLM still leaves it off until you set `KILO_ENABLED=true`, because every Kilo free model may train on your prompts. The default model, `kilo/kilo-auto/free`, lets Kilo pick a free model for each request.
+
+Kilo allows 200 requests per hour per IP address. FreeLLM tracks that budget over a one-hour window, unlike the one-minute windows it uses for other providers.
+
+## Model discovery
+
+The free lists on Kilo Gateway and OpenRouter change often, so FreeLLM reads them from each provider's public model list at startup instead of hardcoding them. Kilo marks free models with an `isFree` flag; OpenRouter uses a `:free` suffix. Until the first read finishes, and whenever it fails, FreeLLM serves a built-in list of known free models. The list refreshes every 6 hours. A provider that is not enabled never fetches its list.
+
+A model that appears only after discovery returns 400 `model_not_supported` if you request it before discovery has finished.
 
 ## Ollama
 

@@ -60,6 +60,13 @@ Sign up for any combination of these (more providers = more capacity):
 | Gemini | [aistudio.google.com](https://aistudio.google.com) |
 | NVIDIA NIM | [build.nvidia.com](https://build.nvidia.com) |
 | Cloudflare Workers AI | [dash.cloudflare.com](https://dash.cloudflare.com) |
+| Amazon Nova (opt-in, for experimentation only) | [nova.amazon.com/dev](https://nova.amazon.com/dev) |
+| OpenRouter (`:free` models) | [openrouter.ai](https://openrouter.ai) |
+| Z.ai (off by default, also set `ZAI_ENABLED=true`) | [z.ai](https://z.ai) |
+| Requesty | [requesty.ai](https://www.requesty.ai) |
+| Kilo Gateway | No key needed. Set `KILO_ENABLED=true` |
+
+Groq, Cloudflare and local Ollama do not train on free-tier prompts. The other providers may keep or train on them. Read the [provider terms](/reference/providers/#terms-to-know) before you enable them.
 
 ## Make your first request
 
@@ -83,3 +90,5 @@ print("Provider used:", response.x_freellm_provider)
 ```
 
 The `x_freellm_provider` field on the response tells you which upstream provider handled the request. Useful for debugging routing decisions.
+
+`free-fast` tries providers in this order: Groq, Cloudflare, Gemini, NVIDIA NIM, Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo Gateway, then Ollama. It skips any provider you have not enabled. See [Meta-Models](/features/meta-models/) for the other orders.

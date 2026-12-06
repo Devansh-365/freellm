@@ -7,7 +7,7 @@ export default defineConfig({
     starlight({
       title: "FreeLLM",
       description:
-        "OpenAI-compatible gateway aggregating 5 free LLM providers with automatic failover, multi-key rotation, and a real-time dashboard.",
+        "OpenAI-compatible gateway aggregating 10 free LLM providers with automatic failover, multi-key rotation, and a real-time dashboard.",
       logo: {
         src: "./src/assets/logo.svg",
         replacesTitle: true,
