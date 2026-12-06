@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-06
+
+More free capacity from the providers FreeLLM already supports, better
+failover on provider errors, and README and website advice that matches
+the providers' terms. No new providers and no breaking changes.
+
+### Added
+
+- Cloudflare Workers AI: `@cf/google/gemma-4-26b-a4b-it` (vision, 256K
+  context), `@cf/zai-org/glm-4.7-flash`, `@cf/openai/gpt-oss-20b`,
+  `@cf/openai/gpt-oss-120b` and `@cf/qwen/qwen3.8-27b` (vision).
+- Google Gemini: `gemini-3.8-flash`, `gemini-3.6-flash`,
+  `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it` and `gemma-4-31b-it`. Each
+  model has its own free-tier quota, so each one adds daily headroom.
+- NVIDIA NIM: `minimaxai/minimax-m3.1-flash` (vision),
+  `mistralai/mistral-large-4-1t-a52b` and
+  `nvidia/nemotron-3.5-super-vl-120b-a12b` (vision).
+- Ollama: optional `OLLAMA_API_KEY`, sent as a Bearer token, for hosted
+  Ollama endpoints. Ollama's `gemma4` and `qwen3` models are detected as
+  vision-capable.
+
+### Changed
+
+- Cloudflare's default model is now Gemma 4 26B instead of Llama 3.3 70B.
+  It uses about a sixth of the neurons per request, so the 10,000 neuron
+  daily allowance covers roughly 440 requests instead of roughly 77.
+- Ollama's default model is now `gemma4:e4b` instead of `llama3`.
+- A 402 (out of credits) from a provider now fails over to the next
+  provider, and is reported with the provider's own message when no other
+  provider can serve the request.
+- The README, the multi-key docs page and the homepage no longer suggest
+  stacking API keys from separate accounts. Groq's Acceptable Use Policy
+  prohibits using multiple accounts or organizations to exceed its limits.
+  Keys from one account share its quota.
+- The README adds a self-hosted, personal-use note next to the deploy
+  buttons, and notes the NVIDIA NIM trial terms (evaluation only, not for
+  production) and the Gemini free-tier terms (prompts may be used for
+  training; not for serving users in the EEA, UK or Switzerland).
+
+### Fixed
+
+- Cloudflare errors 5007 (no such model), 5028 (model deprecated) and 5035
+  (paid plan required) were not recognized because Cloudflare sends them
+  as numbers inside an `errors` array. They now fail over.
+- The Gemini adapter's comment said `reasoning_effort` has no `minimal`
+  value. It does.
+
+### Removed
+
+- Cloudflare `@cf/qwen/qwen2.5-coder-32b-instruct`.
+
+### Notes
+
+- `gemini-3.1-flash-lite` shuts down on 2027-05-07. Its replacement is
+  `gemini-3.5-flash-lite`, which FreeLLM already lists.
+- Tool calls through Cloudflare's OpenAI-compatible endpoint are listed as
+  supported in Cloudflare's model docs but have not been tested with a
+  real key.
+
 ## [2.0.0] - 2026-12-05
 
 Free tiers only. An audit of every provider in December 2026 found that
@@ -1384,5 +1443,6 @@ real-time dashboard.
 - MIT license
 - Architecture refactor plan in `docs/superpowers/plans/`
 
+[2.1.0]: https://github.com/devansh-365/freellm/releases/tag/v2.1.0
 [2.0.0]: https://github.com/devansh-365/freellm/releases/tag/v2.0.0
 [1.0.0]: https://github.com/devansh-365/freellm/releases/tag/v1.0.0
