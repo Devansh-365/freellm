@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-06
+
+Five new providers with free tiers, taking FreeLLM from 5 providers to 10.
+All five may train on or log free-tier prompts, so requests sent with
+`X-FreeLLM-Privacy: no-training` still go only to Groq, Cloudflare and
+Ollama. Kilo and Z.ai are off unless you turn them on.
+
+### Added
+
+- **Kilo Gateway** (`kilo`). Free models with no account or key, 200
+  requests per hour per IP. Off unless `KILO_ENABLED=true`, because Kilo
+  flags every free model as possibly training on prompts.
+- **Amazon Nova API** (`nova`). `nova-2-pro-v1` and `nova-2-lite-v1` with
+  your own `NOVA_API_KEY`, 20 requests a minute and 500 a day each. For
+  experimentation, not production; Amazon keeps prompts and may use them,
+  with human review, to improve its models.
+- **OpenRouter** (`openrouter`). OpenRouter's `:free` models with
+  `OPENROUTER_API_KEY`: 20 requests a minute and 50 a day, or 1,000 a day
+  after a one-time $10 purchase.
+- **Z.ai** (`zai`). `glm-4.7-flash` and `glm-4.6v-flash` (vision). Off
+  unless both `ZAI_API_KEY` and `ZAI_ENABLED=true` are set. Z.ai's free
+  tier handles one request at a time, so FreeLLM queues at most three more
+  and fails over beyond that.
+- **Requesty** (`requesty`). The four models Requesty lists at $0, with
+  `REQUESTY_API_KEY`, at 20 requests a minute and 200 a day.
+- **Free model discovery.** Kilo and OpenRouter rotate their free models
+  often, so FreeLLM reads their public model lists at startup and every 6
+  hours, and falls back to a built-in list if the catalog is unreachable.
+- ADR-0002 records the decisions behind this release.
+
+### Changed
+
+- `free-fast` and `free-smart` try the new providers after Groq, Gemini,
+  NVIDIA NIM and Cloudflare, in the order Nova, OpenRouter, Z.ai,
+  Requesty, Kilo. Local Ollama stays last.
+- The router passes its deadline to providers, so queued Z.ai requests
+  give up in time for failover.
+
+### Notes
+
+- None of the new providers has been tested with a real API key. Z.ai's
+  model IDs and limits, Requesty's signup requirements and whether Nova
+  keys work outside the US are unverified.
+- Zhipu, Z.ai's parent company, has been on the US Entity List since
+  2025-01-16.
+
 ## [2.1.0] - 2026-12-06
 
 More free capacity from the providers FreeLLM already supports, better
@@ -1443,6 +1489,7 @@ real-time dashboard.
 - MIT license
 - Architecture refactor plan in `docs/superpowers/plans/`
 
+[2.2.0]: https://github.com/devansh-365/freellm/releases/tag/v2.2.0
 [2.1.0]: https://github.com/devansh-365/freellm/releases/tag/v2.1.0
 [2.0.0]: https://github.com/devansh-365/freellm/releases/tag/v2.0.0
 [1.0.0]: https://github.com/devansh-365/freellm/releases/tag/v1.0.0

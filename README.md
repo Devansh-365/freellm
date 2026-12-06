@@ -3,16 +3,16 @@
 # FreeLLM
 
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-![Version](https://img.shields.io/badge/version-v2.1.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-v2.2.0-blue?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-ghcr.io-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Providers](https://img.shields.io/badge/Providers-5-blueviolet?style=flat-square)
-![Models](https://img.shields.io/badge/Models-24+-orange?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-394%20passing-success?style=flat-square)
+![Providers](https://img.shields.io/badge/Providers-10-blueviolet?style=flat-square)
+![Models](https://img.shields.io/badge/Models-30+-orange?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-501%20passing-success?style=flat-square)
 
 ### You shouldn't need a credit card to call an LLM.
 
-One endpoint. 5 providers. 24+ models. Zero dollars.
+One endpoint. 10 providers. 30+ models. Zero dollars.
 
 FreeLLM is an OpenAI-compatible gateway that routes across Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, Amazon Nova, OpenRouter, Z.ai, Requesty, Kilo Gateway, and Ollama. When one rate-limits, the next one answers. You stop seeing 429s.
 
