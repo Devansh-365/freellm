@@ -2,9 +2,14 @@ import { FAST_PRIORITY, SMART_PRIORITY } from "../config.js";
 import { CloudflareProvider } from "../providers/cloudflare.js";
 import { GeminiProvider } from "../providers/gemini.js";
 import { GroqProvider } from "../providers/groq.js";
+import { KiloProvider } from "../providers/kilo.js";
 import { NimProvider } from "../providers/nim.js";
+import { NovaProvider } from "../providers/nova.js";
 import { OllamaProvider } from "../providers/ollama.js";
+import { OpenRouterProvider } from "../providers/openrouter.js";
+import { RequestyProvider } from "../providers/requesty.js";
 import type { ProviderAdapter } from "../providers/types.js";
+import { ZaiProvider } from "../providers/zai.js";
 import type {
   ModelObject,
   ProviderStatusInfo,
@@ -29,6 +34,11 @@ export class ProviderRegistry {
       new GeminiProvider(),
       new NimProvider(),
       new CloudflareProvider(),
+      new NovaProvider(),
+      new OpenRouterProvider(),
+      new ZaiProvider(),
+      new RequestyProvider(),
+      new KiloProvider(),
       new OllamaProvider(),
     ];
   }

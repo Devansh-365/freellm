@@ -138,6 +138,17 @@ describe("PROVIDER_PRIVACY catalog coverage", () => {
     );
   });
 
+  it("ships the five free-tier providers added in v2.2.0", () => {
+    expect(shippedIds).toEqual(
+      expect.arrayContaining(["nova", "openrouter", "zai", "requesty", "kilo"]),
+    );
+  });
+
+  it("routes no-training requests only to groq, cloudflare and ollama", () => {
+    const allowed = shippedIds.filter((id) => providerSatisfiesPrivacy(id, "no-training"));
+    expect(allowed.sort()).toEqual(["cloudflare", "groq", "ollama"]);
+  });
+
   it("has an entry for every provider in the registry", () => {
     for (const id of shippedIds) {
       expect(PROVIDER_PRIVACY[id], `PROVIDER_PRIVACY.${id}`).toBeDefined();

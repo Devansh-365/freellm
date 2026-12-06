@@ -71,6 +71,36 @@ export const PROVIDER_PRIVACY: Record<string, ProviderPrivacy> = {
     last_verified: "2026-04-13",
     note: "Cloudflare Workers AI privacy docs state inputs and outputs are not used for training.",
   },
+  nova: {
+    policy: "free-tier-trains",
+    source_url: "https://nova.amazon.com/dev",
+    last_verified: "2026-12-06",
+    note: "Amazon keeps prompts and outputs and may use them, with human review, to improve its models. For experimentation, not production. The developer terms page renders client-side and was not read in full.",
+  },
+  openrouter: {
+    policy: "free-tier-trains",
+    source_url: "https://openrouter.ai/terms",
+    last_verified: "2026-12-06",
+    note: "OpenRouter itself does not train, but about half of the upstreams serving :free models may log or train on prompts.",
+  },
+  zai: {
+    policy: "free-tier-trains",
+    source_url: "https://docs.z.ai/legal-agreement/privacy-policy",
+    last_verified: "2026-12-06",
+    note: "The privacy policy lists model training as a purpose. Operated by a Singapore entity; the parent company Zhipu has been on the US Entity List since 2025-01-16.",
+  },
+  requesty: {
+    policy: "free-tier-trains",
+    source_url: "https://www.requesty.ai/terms",
+    last_verified: "2026-12-06",
+    note: "Free plan data is licensed for training under section 4.6 of the terms.",
+  },
+  kilo: {
+    policy: "free-tier-trains",
+    source_url: "https://kilo.ai/terms",
+    last_verified: "2026-12-06",
+    note: "Kilo's model catalog flags every free model with mayTrainOnYourPrompts: true.",
+  },
   ollama: {
     policy: "local",
     source_url: "https://github.com/ollama/ollama",

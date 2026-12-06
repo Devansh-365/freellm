@@ -14,6 +14,17 @@ const PROVIDER_WINDOW_CONFIGS: Record<string, WindowConfig> = {
   // and lets CF's own limiter enforce the Neuron budget. On 429 we
   // honor their Retry-After.
   cloudflare: { windowMs: 60_000, maxRequests: 20 },
+  nova: { windowMs: 60_000, maxRequests: 18 }, // 20 RPM documented per Nova 2 model
+  // OpenRouter :free models allow 20 RPM; conservative 18. The daily cap
+  // (50/day, or 1,000/day after a $10 purchase) is enforced upstream.
+  openrouter: { windowMs: 60_000, maxRequests: 18 },
+  // Soft cap only. Z.ai's real limit is one request in flight, enforced by
+  // the queue in providers/zai.ts.
+  zai: { windowMs: 60_000, maxRequests: 50 },
+  requesty: { windowMs: 60_000, maxRequests: 18 }, // 20 RPM / 200 RPD per org, all free models
+  // Kilo documents 200 req/hour per IP for keyless use; conservative 180.
+  // Note the 1-hour window, unlike the 1-minute window of other providers.
+  kilo: { windowMs: 3_600_000, maxRequests: 180 },
   ollama: { windowMs: 60_000, maxRequests: 999 }, // local, effectively unlimited
 };
 

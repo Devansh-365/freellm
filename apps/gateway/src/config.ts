@@ -1,8 +1,30 @@
 /** Provider IDs ordered by speed (lowest latency first). */
-export const FAST_PRIORITY = ["groq", "cloudflare", "gemini", "nim", "ollama"] as const;
+export const FAST_PRIORITY = [
+  "groq",
+  "cloudflare",
+  "gemini",
+  "nim",
+  "nova",
+  "openrouter",
+  "zai",
+  "requesty",
+  "kilo",
+  "ollama",
+] as const;
 
 /** Provider IDs ordered by intelligence (most capable first). */
-export const SMART_PRIORITY = ["gemini", "nim", "groq", "cloudflare", "ollama"] as const;
+export const SMART_PRIORITY = [
+  "gemini",
+  "nim",
+  "groq",
+  "cloudflare",
+  "nova",
+  "openrouter",
+  "zai",
+  "requesty",
+  "kilo",
+  "ollama",
+] as const;
 
 /** The set of meta-model names that trigger multi-provider routing. */
 export const META_MODELS = new Set(["free", "free-fast", "free-smart"]);
@@ -13,6 +35,11 @@ export const DEFAULT_MODELS: Record<string, string> = {
   gemini: "gemini-3.5-flash-lite",
   nim: "nvidia/nemotron-3.5-lightning-30b-a3b",
   cloudflare: "@cf/google/gemma-4-26b-a4b-it",
+  nova: "nova-2-pro-v1",
+  openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  zai: "glm-4.7-flash",
+  requesty: "nvidia/nemotron-3.5-lightning-30b-a3b",
+  kilo: "kilo-auto/free",
   ollama: "gemma4:e4b",
 };
 

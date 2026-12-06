@@ -36,6 +36,9 @@ const MODEL_UNAVAILABLE_CODES = new Set([
   "5007",
   "5028",
   "5035",
+  // Z.ai "Unknown Model" (HTTP 400, sent as a string code). The message
+  // already matches the phrase check; the code makes it wording-independent.
+  "1211",
 ]);
 
 /**

@@ -76,6 +76,12 @@ beforeAll(async () => {
     "NVIDIA_NIM_API_KEY",
     "CLOUDFLARE_ACCOUNT_ID",
     "CLOUDFLARE_API_KEY",
+    "KILO_ENABLED",
+    "NOVA_API_KEY",
+    "OPENROUTER_API_KEY",
+    "REQUESTY_API_KEY",
+    "ZAI_API_KEY",
+    "ZAI_ENABLED",
     "OLLAMA_BASE_URL",
   ]) {
     delete process.env[k];
