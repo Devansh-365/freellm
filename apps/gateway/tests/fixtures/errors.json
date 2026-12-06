@@ -1,0 +1,78 @@
+{
+  "openrouter_401": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "message": "No cookie auth credentials found",
+        "code": 401
+      }
+    }
+  },
+  "requesty_401": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "origin": "router",
+        "message": "Unauthorized"
+      }
+    }
+  },
+  "zai_401_chat": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "code": "1001",
+        "message": "Authentication parameter not received in Header, unable to authenticate"
+      }
+    }
+  },
+  "zai_401_models": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": {
+        "code": "1001",
+        "message": "Authentication parameter not received in Header, unable to authenticate"
+      }
+    }
+  },
+  "nova_500_html_chat": {
+    "status": 500,
+    "content_type": "text/html; charset=UTF-8",
+    "body_is_html": true,
+    "note": "full HTML in nova_error.html"
+  },
+  "openrouter_402_documented": {
+    "error": {
+      "code": 402,
+      "message": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits.",
+      "metadata": {
+        "reason": "in_flight_budget_exhausted",
+        "limit_source": "openrouter_in_flight_budget",
+        "remedy_hint": "..."
+      }
+    },
+    "_source": "openrouter.ai/docs/api-reference/limits.md (documented, not observed)"
+  },
+  "openrouter_429_documented": {
+    "error": {
+      "code": 429,
+      "message": "Rate limit exceeded",
+      "metadata": {
+        "error_type": "rate_limit_exceeded",
+        "provider_code": "rate_limited"
+      }
+    },
+    "_source": "openrouter.ai/docs/api-reference/limits.md + errors.md (documented, not observed); headers X-RateLimit-Limit/Remaining/Reset on free-model 429, Retry-After may be present"
+  },
+  "zai_documented_error_shape": {
+    "error": {
+      "code": "1302",
+      "message": "Rate limit reached for requests"
+    },
+    "_source": "docs.z.ai/api-reference/api-code.md (documented, not observed); code is a STRING, HTTP 429"
+  }
+}
