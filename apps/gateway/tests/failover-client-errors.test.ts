@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_MODELS } from "../src/config.js";
 import { errorHandler } from "../src/middleware/error-handler.js";
@@ -47,6 +48,30 @@ const GROQ_404_BODY = {
     code: "model_not_found",
   },
 };
+
+// OpenRouter's documented 402 body. Its `code` is a number, so failover has
+// to come from the HTTP status, not the body.
+const ERROR_FIXTURES = JSON.parse(
+  readFileSync(new URL("./fixtures/errors.json", import.meta.url), "utf8"),
+) as Record<string, unknown>;
+const OPENROUTER_402_BODY = (() => {
+  const { _source, ...body } = ERROR_FIXTURES.openrouter_402_documented as Record<string, unknown>;
+  return body;
+})();
+
+/** Cloudflare's v4 API error envelope, with a numeric internal code. */
+function cloudflareErrorBody(code: number, message: string) {
+  return { result: null, success: false, errors: [{ code, message }], messages: [] };
+}
+const CF_5028_BODY = cloudflareErrorBody(
+  5028,
+  "@cf/meta/llama-3.2-3b-instruct was deprecated on 2026-11-20. See the model catalog for alternatives.",
+);
+const CF_5035_BODY = cloudflareErrorBody(
+  5035,
+  "This model requires a Workers Paid plan. See pricing for details.",
+);
+const CF_5007_BODY = cloudflareErrorBody(5007, "No such model @cf/example/missing or task");
 
 class FakeProvider implements ProviderAdapter {
   readonly id: string;
@@ -191,6 +216,55 @@ describe("failover on provider-scoped client errors (non-strict)", () => {
     expect(groq.errorCount).toBe(1);
   });
 
+  it("fails over on 402 (no credits) using OpenRouter's numeric-code body", async () => {
+    const openrouter = new FakeProvider(
+      "openrouter",
+      ["openrouter/x"],
+      [{ status: 402, body: OPENROUTER_402_BODY }],
+    );
+    const gemini = new FakeProvider("gemini", ["gemini/y"]);
+    const router = new GatewayRouter(fakeRegistry([openrouter, gemini]));
+
+    const result = await router.route(req("free"));
+    expect(result.provider.id).toBe("gemini");
+    expect(result.attempted).toEqual(["openrouter", "gemini"]);
+    expect(result.failoverCount).toBe(1);
+    expect(openrouter.errorCount).toBe(1);
+  });
+
+  it("surfaces the upstream 402, not a generic exhaustion error, when no other provider can serve", async () => {
+    const openrouter = new FakeProvider(
+      "openrouter",
+      ["openrouter/x"],
+      [{ status: 402, body: OPENROUTER_402_BODY }],
+    );
+    const gemini = new FakeProvider("gemini", ["gemini/y"]);
+    const router = new GatewayRouter(fakeRegistry([openrouter, gemini]));
+
+    const err = await router.route(req("openrouter/x")).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ProviderClientError);
+    expect((err as ProviderClientError).statusCode).toBe(402);
+    expect(await (err as ProviderClientError).upstreamResponse.json()).toEqual(OPENROUTER_402_BODY);
+    expect(gemini.callCount).toBe(0);
+  });
+
+  it.each([
+    ["410 / 5028 (model deprecated)", 410, CF_5028_BODY],
+    ["403 / 5035 (Workers Paid plan required)", 403, CF_5035_BODY],
+    ["400 carrying 5028", 400, CF_5028_BODY],
+    ["400 carrying 5035", 400, CF_5035_BODY],
+    ["400 / 5007 (no such model or task)", 400, CF_5007_BODY],
+  ])("fails over on a Cloudflare %s", async (_label, status, body) => {
+    const cloudflare = new FakeProvider("cloudflare", ["cloudflare/x"], [{ status, body }]);
+    const gemini = new FakeProvider("gemini", ["gemini/y"]);
+    const router = new GatewayRouter(fakeRegistry([cloudflare, gemini]));
+
+    const result = await router.route(req("free"));
+    expect(result.provider.id).toBe("gemini");
+    expect(result.attempted).toEqual(["cloudflare", "gemini"]);
+    expect(result.failoverCount).toBe(1);
+  });
+
   it.each([
     [
       "code model_decommissioned",
@@ -292,7 +366,7 @@ describe("request-scoped client errors stay non-retriable", () => {
 });
 
 describe("strict mode never fails over on client errors", () => {
-  it.each([404, 401, 403])("surfaces a %i from the chosen provider", async (status) => {
+  it.each([404, 401, 402, 403])("surfaces a %i from the chosen provider", async (status) => {
     const groq = new FakeProvider("groq", ["m"], [{ status, body: GROQ_404_BODY }]);
     const gemini = new FakeProvider("gemini", ["m"]);
     const router = new GatewayRouter(fakeRegistry([groq, gemini]));
@@ -391,6 +465,29 @@ describe("bodyIndicatesModelUnavailable", () => {
         ]),
       ),
     ).toBe(true);
+  });
+
+  it("recognizes Cloudflare's 5028 and 5035 inside the errors array (numeric codes)", () => {
+    expect(bodyIndicatesModelUnavailable(JSON.stringify(CF_5028_BODY))).toBe(true);
+    expect(bodyIndicatesModelUnavailable(JSON.stringify(CF_5035_BODY))).toBe(true);
+    expect(bodyIndicatesModelUnavailable(JSON.stringify(CF_5007_BODY))).toBe(true);
+    // String codes in the same envelope match too.
+    expect(
+      bodyIndicatesModelUnavailable(
+        JSON.stringify({ success: false, errors: [{ code: "5028", message: "gone" }] }),
+      ),
+    ).toBe(true);
+  });
+
+  it("ignores other Cloudflare codes and HTTP-status-like numeric codes", () => {
+    // 3036 is the daily free allocation running out: not a model problem.
+    expect(
+      bodyIndicatesModelUnavailable(
+        JSON.stringify(cloudflareErrorBody(3036, "You have used up your daily free allocation")),
+      ),
+    ).toBe(false);
+    // OpenRouter and Gemini put the HTTP status in a numeric `code`.
+    expect(bodyIndicatesModelUnavailable(JSON.stringify(OPENROUTER_402_BODY))).toBe(false);
   });
 
   it("handles non-JSON bodies", () => {

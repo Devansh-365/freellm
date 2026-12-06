@@ -25,6 +25,8 @@ export abstract class BaseProvider implements ProviderAdapter {
   abstract readonly models: ModelObject[];
   readonly supportsStreamUsage: boolean = false;
   readonly supportsTools: boolean = true;
+  /** See ProviderAdapter.htmlServerErrorIsAuthFailure. Only Nova sets it. */
+  readonly htmlServerErrorIsAuthFailure: boolean = false;
 
   protected circuitBreaker = new CircuitBreaker();
   protected rateLimiter = new RateLimiter();

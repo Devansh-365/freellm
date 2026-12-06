@@ -11,7 +11,7 @@ import { type PrivacyRequest, providerSatisfiesPrivacy } from "./privacy.js";
 import type { ProviderRegistry } from "./registry.js";
 import { parseRetryAfter } from "./retry-after.js";
 import { assertStrictModeAllowed } from "./strict.js";
-import { isProviderScopedClientError } from "./upstream-errors.js";
+import { isProviderScopedClientError, summarizeUpstreamError } from "./upstream-errors.js";
 
 export type RouteReason = "direct" | "meta" | "cache" | "failover";
 
@@ -30,6 +30,25 @@ export interface RouteOptions {
 }
 
 const ROUTE_TIMEOUT_MS = Number.parseInt(process.env.ROUTE_TIMEOUT_MS ?? "30000", 10);
+
+/**
+ * Key cooldown after an HTML 500 from a provider that sends one for auth
+ * failures. The 60 second default in rate-limiter.ts suits a 429, but a bad
+ * key will not fix itself that fast.
+ */
+const HTML_AUTH_FAILURE_COOLDOWN_SECONDS = 600;
+
+/**
+ * True when a provider that opted in with `htmlServerErrorIsAuthFailure`
+ * returns a 500 with an HTML body (Amazon Nova's "Login Provider Error"
+ * page for a missing or invalid key). Every other provider's HTML 500 is
+ * an ordinary server error.
+ */
+function isHtmlAuthFailure(provider: ProviderAdapter, response: Response): boolean {
+  if (provider.htmlServerErrorIsAuthFailure !== true || response.status !== 500) return false;
+  const contentType = response.headers.get("content-type") ?? "";
+  return contentType.trimStart().toLowerCase().startsWith("text/html");
+}
 
 export class GatewayRouter {
   // Round-robin index for explicit (non-meta) model requests
@@ -303,13 +322,30 @@ export class GatewayRouter {
         lastClientError = undefined;
 
         if (response.status >= 500) {
-          // Some providers send Retry-After on 5xx too. Treat it as a cooldown
-          // hint for the key so we don't immediately retry into the same hole.
-          const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));
-          if (retryAfterMs != null) {
-            provider.onRateLimit(response, Math.ceil(retryAfterMs / 1000));
+          if (isHtmlAuthFailure(provider, response)) {
+            // This provider answers a bad or missing key with an HTML 500.
+            // Cool that key down instead of counting a circuit breaker
+            // failure, which would take every key of the provider offline.
+            provider.onRateLimit(response, HTML_AUTH_FAILURE_COOLDOWN_SECONDS);
+            logger.warn(
+              {
+                provider: provider.id,
+                model: resolvedModel,
+                status: response.status,
+                cooldownSeconds: HTML_AUTH_FAILURE_COOLDOWN_SECONDS,
+                upstreamMessage: await summarizeUpstreamError(response),
+              },
+              "provider returned an HTML 500, its auth failure signal: the API key may be invalid or the region unsupported. Cooling the key down and failing over",
+            );
+          } else {
+            // Some providers send Retry-After on 5xx too. Treat it as a cooldown
+            // hint for the key so we don't immediately retry into the same hole.
+            const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));
+            if (retryAfterMs != null) {
+              provider.onRateLimit(response, Math.ceil(retryAfterMs / 1000));
+            }
+            provider.onError();
           }
-          provider.onError();
           excluded.add(provider.id);
           if (strict) {
             throw new ProviderClientError(provider.id, response.status, response);

@@ -22,7 +22,7 @@ export const DEFAULT_MODELS: Record<string, string> = {
  * provider-scoped (bad key, no access, model missing on that provider).
  * Strict mode always surfaces them.
  */
-export const NON_RETRIABLE_STATUSES = new Set([400, 401, 403, 404]);
+export const NON_RETRIABLE_STATUSES = new Set([400, 401, 402, 403, 404]);
 
 /**
  * The subset of NON_RETRIABLE_STATUSES that is always provider-scoped:
@@ -30,7 +30,7 @@ export const NON_RETRIABLE_STATUSES = new Set([400, 401, 403, 404]);
  * over. A 400 is provider-scoped only when its body says the model is
  * missing or inaccessible.
  */
-export const PROVIDER_SCOPED_STATUSES = new Set([401, 403, 404]);
+export const PROVIDER_SCOPED_STATUSES = new Set([401, 402, 403, 404]);
 
 /** Meta-model entries returned by GET /v1/models. */
 export const META_MODEL_ENTRIES = [
