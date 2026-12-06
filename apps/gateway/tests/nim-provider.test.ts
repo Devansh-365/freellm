@@ -123,3 +123,49 @@ describe("NimProvider.mapRequest base behavior preserved", () => {
     expect(mapped.messages).toEqual([{ role: "user", content: "test" }]);
   });
 });
+
+describe("NimProvider catalog", () => {
+  it("lists the 4 existing models plus the 3 December 2026 additions", () => {
+    const ids = new NimProvider().models.map((m) => m.id);
+    expect(ids).toEqual([
+      "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "nim/nvidia/nemotron-3-ultra-550b-a55b",
+      "nim/moonshotai/kimi-k3.1-pro",
+      "nim/z-ai/glm-5.3-flash",
+      "nim/minimaxai/minimax-m3.1-flash",
+      "nim/mistralai/mistral-large-4-1t-a52b",
+      "nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    ]);
+  });
+
+  it("flags vision only on MiniMax M3.1 Flash and Nemotron 3.5 Super VL", () => {
+    const vision = new NimProvider().models
+      .filter((m) => m.supportsVision === true)
+      .map((m) => m.id);
+    expect(vision).toEqual([
+      "nim/minimaxai/minimax-m3.1-flash",
+      "nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    ]);
+  });
+
+  it("translates json_schema into guided_json for every new model id", () => {
+    for (const id of [
+      "nim/minimaxai/minimax-m3.1-flash",
+      "nim/mistralai/mistral-large-4-1t-a52b",
+      "nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    ]) {
+      const mapped = nim().exposeMapRequest(
+        baseRequest({
+          model: id,
+          response_format: {
+            type: "json_schema",
+            json_schema: { name: "person", schema: sampleSchema },
+          },
+        }),
+      );
+      expect(mapped.model).toBe(id.slice("nim/".length));
+      expect((mapped as unknown as Record<string, unknown>).guided_json).toEqual(sampleSchema);
+      expect(mapped.response_format).toBeUndefined();
+    }
+  });
+});

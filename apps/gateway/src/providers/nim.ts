@@ -31,8 +31,10 @@ export class NimProvider extends BaseProvider {
 
   // NVIDIA retired every Llama, DeepSeek and Mixtral model on the hosted
   // API during 2026 (410 Gone with EOL dates, or 404). These IDs were
-  // live on 2026-12-05 per integrate.api.nvidia.com/v1/models. Hosted
+  // live on 2026-12-06 per integrate.api.nvidia.com/v1/models. Hosted
   // models tend to last 3-6 months, so re-check this list each release.
+  // The /v1/models payload has no capability fields, so supportsVision
+  // comes from each model's upstream page on build.nvidia.com.
   readonly models: ModelObject[] = [
     {
       id: "nim/nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -61,6 +63,31 @@ export class NimProvider extends BaseProvider {
       created: 1700000000,
       owned_by: "z-ai",
       provider: "nim",
+    },
+    {
+      // Image input per its build.nvidia.com page. The MiniMax licence
+      // allows research and development use only.
+      id: "nim/minimaxai/minimax-m3.1-flash",
+      object: "model",
+      created: 1700000000,
+      owned_by: "minimaxai",
+      provider: "nim",
+      supportsVision: true,
+    },
+    {
+      id: "nim/mistralai/mistral-large-4-1t-a52b",
+      object: "model",
+      created: 1700000000,
+      owned_by: "mistralai",
+      provider: "nim",
+    },
+    {
+      id: "nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      object: "model",
+      created: 1700000000,
+      owned_by: "nvidia",
+      provider: "nim",
+      supportsVision: true,
     },
   ];
 
