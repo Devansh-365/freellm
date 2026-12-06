@@ -46,6 +46,17 @@ describe("defaultReasoningEffortFor", () => {
     }
   });
 
+  it("returns 'low' for the December 2026 Flash and Gemma 4 additions", () => {
+    expect(defaultReasoningEffortFor("gemini-3.8-flash")).toBe("low");
+    expect(defaultReasoningEffortFor("gemini-3.6-flash")).toBe("low");
+    expect(defaultReasoningEffortFor("gemma-4-26b-a4b-it")).toBe("low");
+    expect(defaultReasoningEffortFor("gemma-4-31b-it")).toBe("low");
+  });
+
+  it("returns undefined for gemini-3.1-flash-lite (Flash-Lite defaults to minimal thinking)", () => {
+    expect(defaultReasoningEffortFor("gemini-3.1-flash-lite")).toBeUndefined();
+  });
+
   it("returns 'low' as a conservative fallback for unknown model ids", () => {
     expect(defaultReasoningEffortFor("future-reasoning-model")).toBe("low");
     expect(defaultReasoningEffortFor("")).toBe("low");
@@ -66,6 +77,15 @@ describe("GeminiProvider.mapRequest reasoning_effort default", () => {
       baseRequest({ model: "gemini/gemini-4-hydrogen", max_tokens: 1000 }),
     );
     expect(mapped.reasoning_effort).toBe("low");
+  });
+
+  it("applies the per-model default to every catalog model by its raw id", () => {
+    for (const m of new GeminiProvider().models) {
+      const raw = m.id.slice("gemini/".length);
+      const mapped = gemini().exposeMapRequest(baseRequest({ model: m.id }));
+      expect(mapped.model).toBe(raw);
+      expect(mapped.reasoning_effort).toBe(raw.includes("flash-lite") ? undefined : "low");
+    }
   });
 
   it("keeps the caller's reasoning_effort if they explicitly set one", () => {
@@ -96,13 +116,21 @@ describe("GeminiProvider catalog", () => {
     expect(ids).not.toContain("gemini/gemini-2.5-pro");
   });
 
-  it("lists the free-tier replacements, both vision-capable", () => {
+  it("lists the free-tier models in order, all vision-capable", () => {
     const models = new GeminiProvider().models;
     expect(models.map((m) => m.id)).toEqual([
       "gemini/gemini-3.5-flash-lite",
       "gemini/gemini-4-hydrogen",
+      "gemini/gemini-3.8-flash",
+      "gemini/gemini-3.6-flash",
+      "gemini/gemini-3.1-flash-lite",
+      "gemini/gemma-4-26b-a4b-it",
+      "gemini/gemma-4-31b-it",
     ]);
-    for (const m of models) expect(m.supportsVision).toBe(true);
+    for (const m of models) {
+      expect(m.supportsVision).toBe(true);
+      expect(m.provider).toBe("gemini");
+    }
   });
 });
 

@@ -14,14 +14,16 @@ import { BaseProvider, parseApiKeys } from "./base.js";
  *    response. Callers that explicitly send a value keep it.
  *
  *    Per-model defaults (Gemini docs, December 2026):
- *      - gemini-3.5-flash-lite -> omitted. Flash-Lite already defaults
+ *      - *flash-lite*          -> omitted. Flash-Lite already defaults
  *                                 to minimal thinking. Gemini 3+ models
  *                                 reject "none" with a 400 ("Reasoning
- *                                 cannot be turned off"), and the
- *                                 OpenAI-compat layer documents no
- *                                 mapping for "minimal", so we send
- *                                 nothing.
- *      - gemini-4-hydrogen     -> "low". Hydrogen defaults to "high".
+ *                                 cannot be turned off").
+ *      - everything else       -> "low". Hydrogen defaults to "high".
+ *
+ *    The OpenAI-compat layer maps `minimal` to `low` on Gemini 4 and to
+ *    `minimal` on 3.1 Flash-Lite. We send nothing for Flash-Lite (it
+ *    already defaults to minimal thinking) and `low` for everything
+ *    else, which is accepted by all current models.
  *
  * 2. **Exactly one of `max_tokens` / `max_completion_tokens`.** Gemini's
  *    OpenAI-compat endpoint returns a 400 "max_tokens and
@@ -66,12 +68,66 @@ export class GeminiProvider extends BaseProvider {
       provider: "gemini",
       supportsVision: true,
     },
+    {
+      // "Previous-generation" per Google's model docs; free tier.
+      id: "gemini/gemini-3.8-flash",
+      object: "model",
+      created: 1700000000,
+      owned_by: "google",
+      provider: "gemini",
+      supportsVision: true,
+    },
+    {
+      // "Previous-generation" per Google's model docs; free tier.
+      id: "gemini/gemini-3.6-flash",
+      object: "model",
+      created: 1700000000,
+      owned_by: "google",
+      provider: "gemini",
+      supportsVision: true,
+    },
+    {
+      // Scheduled shutdown 2027-05-07, replacement gemini-3.5-flash-lite
+      // (ai.google.dev/gemini-api/docs/deprecations). Remove it by then.
+      id: "gemini/gemini-3.1-flash-lite",
+      object: "model",
+      created: 1700000000,
+      owned_by: "google",
+      provider: "gemini",
+      supportsVision: true,
+    },
+    {
+      // Gemma 4 on the Gemini API: free tier only (no paid tier), and
+      // Google uses free-tier prompts to improve its products. Tools and
+      // vision are unverified: Google publishes no per-model doc page.
+      id: "gemini/gemma-4-26b-a4b-it",
+      object: "model",
+      created: 1700000000,
+      owned_by: "google",
+      provider: "gemini",
+      supportsVision: true,
+    },
+    {
+      // Same caveats as gemma-4-26b-a4b-it above.
+      id: "gemini/gemma-4-31b-it",
+      object: "model",
+      created: 1700000000,
+      owned_by: "google",
+      provider: "gemini",
+      supportsVision: true,
+    },
   ];
 
   protected getApiKeys(): string[] {
     return parseApiKeys(process.env.GEMINI_API_KEY);
   }
 
+  /**
+   * Sampling params (`temperature`, `top_p`, `top_k`) pass through
+   * unchanged. Gemini 4 and Gemini 3.6+ models ignore them (they are not
+   * rejected) and return deprecation warning headers, per
+   * ai.google.dev/gemini-api/docs/text-generation. No stripping is needed.
+   */
   protected override mapRequest(request: ChatCompletionRequest): ChatCompletionRequest {
     const mapped = super.mapRequest(request);
 
@@ -108,10 +164,9 @@ export class GeminiProvider extends BaseProvider {
  */
 export function defaultReasoningEffortFor(modelId: string): "low" | undefined {
   // Flash-Lite already defaults to minimal thinking, which is what we
-  // want. Sending nothing is the only value the compat layer is
-  // documented to accept for that level.
+  // want, so sending nothing keeps that level.
   if (modelId.includes("flash-lite")) return undefined;
-  // Everything else (Hydrogen, Flash): "low" keeps thinking short and
-  // is accepted by every current Gemini model.
+  // Everything else (Hydrogen, Flash, Gemma 4): "low" keeps thinking
+  // short and is accepted by every current Gemini model.
   return "low";
 }
