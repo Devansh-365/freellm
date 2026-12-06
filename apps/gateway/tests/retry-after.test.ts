@@ -34,6 +34,12 @@ describe("parseRetryAfter - integer seconds", () => {
     expect(parseRetryAfter("601")).toBe(MAX_RETRY_MS);
   });
 
+  it("clamps a multi-week value (OVH sent 26 days) to the 10 minute ceiling", () => {
+    const twentySixDays = String(26 * 24 * 60 * 60);
+    expect(parseRetryAfter(twentySixDays)).toBe(MAX_RETRY_MS);
+    expect(toRetryAfterSeconds(MAX_RETRY_MS)).toBe(600);
+  });
+
   it("keeps values at the boundary intact", () => {
     expect(parseRetryAfter("600")).toBe(600_000);
     expect(parseRetryAfter("1")).toBe(1_000);

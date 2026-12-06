@@ -21,6 +21,11 @@
  */
 
 export const MIN_RETRY_MS = 1_000; //          1 second floor
+// Multi-week values (OVH has been observed sending 26 days) are clamped to
+// this ceiling too. The router hands the clamped value to onRateLimit(), so
+// the key that got the hint cools down for 10 minutes and is then tried
+// again: temporarily disabled, never locked out for weeks. A provider with
+// only that key is unavailable for those 10 minutes; other keys keep serving.
 export const MAX_RETRY_MS = 600_000; //        10 minute ceiling
 
 export function parseRetryAfter(
