@@ -11,10 +11,10 @@ This is the feature that makes FreeLLM structurally different from every other L
 
 ```bash
 # Single key (works as before)
-GROQ_API_KEY=gsk_key1
+GROQ_API_KEY=gsk_your_key
 
-# Four keys, rotated round-robin
-GROQ_API_KEY=gsk_key1,gsk_key2,gsk_key3,gsk_key4
+# Several keys from your own Groq organization, rotated round-robin
+GROQ_API_KEY=gsk_org_key_a,gsk_org_key_b,gsk_org_key_c
 ```
 
 When the request comes in:
@@ -36,7 +36,7 @@ Provider limits attach to the account, not the key:
 | NVIDIA NIM | Prototyping trial, per-model limits not published | Not published |
 | Cloudflare Workers AI | 10,000 Neurons/day, resets 00:00 UTC | Account |
 
-Three keys from one Groq organization still share that organization's 30 req/min. Keys only add capacity when they come from separate accounts, so check the terms first (see below). **All $0.**
+Three keys from one Groq organization still share that organization's 30 req/min. Rotation spreads requests across keys you are entitled to use and cools down only the key that gets a 429. It does not add free quota. **All $0.**
 
 ## Concurrency safety
 
@@ -62,6 +62,6 @@ The `GET /v1/status` endpoint exposes per-key state for every provider:
 
 The dashboard surfaces this as a `keysAvailable / keyCount` badge on each provider card.
 
-## Ethical considerations
+## Provider terms
 
-Using multiple free-tier accounts may violate some providers' terms of service. **Check each provider's ToS before stacking keys.** FreeLLM is a tool. You're responsible for how you use it. For most personal/dev use cases, multiple personal accounts under different emails are fine.
+Groq's [Acceptable Use Policy](https://console.groq.com/docs/legal/ai-policy) prohibits using its services beyond published rate limits, "including by registering multiple accounts or orchestrating usage between multiple organizations." Use keys from your own organization only. Other providers set their own rules on multiple accounts, resale and production use, so **read the terms of each provider you enable** before adding keys. FreeLLM is a tool. You're responsible for how you use it.

@@ -76,12 +76,14 @@ The request goes to the fastest available provider. If that one is rate-limited 
 | Provider | Models | Free tier |
 |----------|--------|---------------------|
 | **Groq** | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | 30 req/min, 1,000 req/day per model |
-| **Gemini** | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen | Varies by model; about 15 req/min, 500 req/day on Flash-Lite |
-| **NVIDIA NIM** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Kimi K3.1 Pro, GLM-5.3 Flash | Prototyping trial, limits not published |
-| **Cloudflare Workers AI** | Llama 3.3 70B fp8-fast, Mistral Small 3.1, Qwen2.5 Coder | 10,000 Neurons/day (about 75-175 req/day) |
-| **Ollama** | Any local model | Unlimited |
+| **Gemini** | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemma 4 26B, Gemma 4 31B | Varies by model; about 15 req/min, 500 req/day on Flash-Lite. Free-tier prompts may be used for training and human review |
+| **NVIDIA NIM** | Nemotron 3.5 Lightning, Nemotron 3 Ultra, Kimi K3.1 Pro, GLM-5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL | Trial, evaluation only, not for production. Limits not published |
+| **Cloudflare Workers AI** | Gemma 4 26B, GLM-4.7 Flash, GPT-OSS 120B, GPT-OSS 20B, Mistral Small 3.1, Llama 3.3 70B fp8-fast, Qwen3.8 27B | 10,000 Neurons/day shared by all models (about 440 short requests/day on the default Gemma 4 26B) |
+| **Ollama** | Any local model (meta-models prefer `gemma4:e4b`) | Unlimited |
 
 Limits apply per account (a Groq organization, a Google Cloud project), not per key. **All $0.** Mistral, Cerebras and GitHub Models were removed in December 2026 because their free API tiers ended.
+
+NVIDIA's [API trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) allow use "for internal testing and evaluation purposes, not in production." On Gemini's free tier, Google may use your prompts and responses to improve its products and human reviewers may read them, and the free tier is not for serving users in the EEA, UK or Switzerland ([Gemini API terms](https://ai.google.dev/gemini-api/terms)). Gemini 3.1 Flash-Lite shuts down on 2027-05-07.
 
 > Get free keys: [Groq](https://console.groq.com), [Gemini](https://aistudio.google.com), [NVIDIA NIM](https://build.nvidia.com), [Cloudflare Workers AI](https://dash.cloudflare.com)
 
@@ -90,6 +92,8 @@ Limits apply per account (a Groq organization, a Google Cloud project), not per 
 **One-click deploy** (no terminal needed):
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/_0jAQr?referralCode=3z4ZBN&utm_medium=integration&utm_source=template&utm_campaign=generic) &nbsp; [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Devansh-365/freellm)
+
+> FreeLLM is self-hosted software for personal or team use with your own API keys. Deploying it puts it on infrastructure you control, but the provider terms still apply to you. Each provider's free tier has its own rules, including limits on multiple accounts, resale, and use in production. Some free tiers (Google Gemini, NVIDIA NIM trial) are for evaluation or may use your prompts for training, and Gemini's free tier is not for serving users in the EEA, UK or Switzerland. Do not share your deployment URL or expose it to other people's traffic without checking each provider's terms. Read the terms of any provider you enable.
 
 **Or run locally with Docker:**
 
@@ -153,12 +157,14 @@ Need a specific model? Target it directly: `groq/openai/gpt-oss-120b`, `gemini/g
 Every provider env var accepts a comma-separated list. FreeLLM rotates round-robin, and each key gets its own rate-limit budget and cooldown.
 
 ```env
-GROQ_API_KEY=gsk_key1,gsk_key2,gsk_key3   # keys from separate Groq orgs
+GROQ_API_KEY=gsk_your_key   # one key from your own Groq organization
 ```
 
-When one key hits its window, FreeLLM silently uses the next. A 429 on `key1` only sidelines that key, not the whole provider. Per-key state is exposed via `GET /v1/status`.
+> Groq applies rate limits per organization, and its [Acceptable Use Policy](https://console.groq.com/docs/legal/ai-policy) prohibits using multiple accounts or organizations to exceed those limits. Extra keys from the same organization share one quota. Use keys from your own organization only. Multi-key rotation is meant for keys you are entitled to use, not for stacking free quota across accounts.
 
-Providers enforce free limits per account, not per key: a Groq organization, a Google Cloud project. Extra keys only add capacity when each one comes from a separate account.
+When you list more than one key and one hits its window, FreeLLM silently uses the next. A 429 on one key only sidelines that key, not the whole provider. Per-key state is exposed via `GET /v1/status`.
+
+Other providers also count free limits per account, not per key (a Google Cloud project for Gemini, an account for Cloudflare), so check each provider's terms before adding keys.
 
 ### Response caching
 
@@ -355,9 +361,10 @@ Vision-capable models across providers:
 | Provider | Vision models |
 |----------|--------------|
 | **Groq** | Qwen3.8 27B (preview) |
-| **Gemini** | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen |
-| **Cloudflare** | Mistral Small 3.1 |
-| **Ollama** | Auto-detected from model name (llava, moondream, bakllava, etc.) |
+| **Gemini** | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite, Gemma 4 26B, Gemma 4 31B |
+| **NVIDIA NIM** | MiniMax M3.1 Flash, Nemotron 3.5 Super VL |
+| **Cloudflare** | Gemma 4 26B, Mistral Small 3.1, Qwen3.8 27B |
+| **Ollama** | Auto-detected from model name (gemma4, qwen3, llava, moondream, bakllava, etc.) |
 
 If you request a specific model that doesn't support vision (e.g. `groq/openai/gpt-oss-120b`) but include an image, FreeLLM returns a clear 400 error up front — no provider call, no wasted quota.
 
