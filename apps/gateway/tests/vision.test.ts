@@ -9,6 +9,7 @@
  *   5. Ollama — supportsVision flag set from model name heuristics
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { CloudflareProvider } from "../src/providers/cloudflare.js";
 import { OllamaProvider } from "../src/providers/ollama.js";
 import type { ProviderAdapter } from "../src/providers/types.js";
 import { ResponseCache, hasImageContent } from "../src/routing/cache.js";
@@ -332,6 +333,27 @@ describe("GatewayRouter — meta-model vision routing", () => {
     // The resolved model in the response must be the vision-capable one
     expect(data.model).toBe("cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct");
   });
+
+  it("resolves a vision meta-model request on the shipped Cloudflare catalog to Gemma 4", async () => {
+    const cloudflare = new StubProvider("cloudflare", new CloudflareProvider().models);
+    const router = new GatewayRouter(makeRegistry([cloudflare]));
+
+    const { data } = await router.complete(visionRequest("free"));
+
+    expect(data.model).toBe("cloudflare/@cf/google/gemma-4-26b-a4b-it");
+  });
+
+  it("rejects image content sent to a text-only Cloudflare model", async () => {
+    const cloudflare = new StubProvider("cloudflare", new CloudflareProvider().models);
+    const router = new GatewayRouter(makeRegistry([cloudflare]));
+
+    await expect(
+      router.complete(visionRequest("cloudflare/@cf/zai-org/glm-4.7-flash")),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining("does not support vision"),
+    });
+    expect(cloudflare.callCount).toBe(0);
+  });
 });
 
 // ─── 5. Ollama vision heuristics ─────────────────────────────────────────────
@@ -362,6 +384,27 @@ describe("OllamaProvider — supportsVision from model name", () => {
   it("marks moondream as vision-capable", () => {
     const models = ollamaModels("moondream:latest");
     expect(models[0]?.supportsVision).toBe(true);
+  });
+
+  it("marks the gemma4 family as vision-capable, including the default gemma4:e4b", () => {
+    const models = ollamaModels("gemma4:e4b,gemma4:12b,gemma4");
+    for (const m of models) expect(m.supportsVision).toBe(true);
+  });
+
+  it("marks the qwen3 family as vision-capable", () => {
+    const models = ollamaModels("qwen3:8b,qwen3.5:27b");
+    for (const m of models) expect(m.supportsVision).toBe(true);
+  });
+
+  it("matches vision patterns case-insensitively", () => {
+    const models = ollamaModels("Gemma4:E4B,QWEN3:8b");
+    for (const m of models) expect(m.supportsVision).toBe(true);
+  });
+
+  it("does NOT mark older gemma and qwen generations as vision-capable", () => {
+    const models = ollamaModels("gemma2:9b,qwen2.5:7b");
+    expect(models[0]?.supportsVision).toBeUndefined();
+    expect(models[1]?.supportsVision).toBeUndefined();
   });
 
   it("does NOT mark plain text models as vision-capable", () => {

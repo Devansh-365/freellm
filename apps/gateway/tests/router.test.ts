@@ -428,3 +428,41 @@ describe("GatewayRouter.complete (strict mode)", () => {
     expect(groq.callCount).toBe(2);
   });
 });
+
+describe("GatewayRouter meta-model default resolution", () => {
+  // The default is deliberately not the first catalog entry here, so the
+  // test proves the router reads DEFAULT_MODELS instead of falling back
+  // to models[0].
+  it("resolves 'free' on Cloudflare to Gemma 4, not the former Llama 3.3 default", async () => {
+    const cloudflare = new FakeProvider({
+      id: "cloudflare",
+      models: [
+        "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+      ],
+    });
+    const router = new GatewayRouter(fakeRegistry([cloudflare]));
+
+    const { meta } = await router.complete(baseRequest("free"));
+    expect(meta.resolvedModel).toBe("cloudflare/@cf/google/gemma-4-26b-a4b-it");
+  });
+
+  it("resolves 'free' on Ollama to gemma4:e4b when it is pulled", async () => {
+    const ollama = new FakeProvider({
+      id: "ollama",
+      models: ["ollama/llama3", "ollama/gemma4:e4b"],
+    });
+    const router = new GatewayRouter(fakeRegistry([ollama]));
+
+    const { meta } = await router.complete(baseRequest("free"));
+    expect(meta.resolvedModel).toBe("ollama/gemma4:e4b");
+  });
+
+  it("falls back to the first Ollama model when gemma4:e4b is not in OLLAMA_MODELS", async () => {
+    const ollama = new FakeProvider({ id: "ollama", models: ["ollama/llama3"] });
+    const router = new GatewayRouter(fakeRegistry([ollama]));
+
+    const { meta } = await router.complete(baseRequest("free"));
+    expect(meta.resolvedModel).toBe("ollama/llama3");
+  });
+});

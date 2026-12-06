@@ -55,14 +55,14 @@ export const PROVIDER_PRIVACY: Record<string, ProviderPrivacy> = {
   gemini: {
     policy: "free-tier-trains",
     source_url: "https://ai.google.dev/gemini-api/terms",
-    last_verified: "2026-04-09",
+    last_verified: "2026-12-06",
     note: "Gemini free tier may use prompts to improve Google products; paid tier does not.",
   },
   nim: {
     policy: "free-tier-trains",
     source_url:
       "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf",
-    last_verified: "2026-12-05",
+    last_verified: "2026-12-06",
     note: "NVIDIA API Trial Terms (section 3.3) let NVIDIA use de-identified user and generated content to improve its products, including AI models. The old service-specific terms covered the paid service, not the free trial.",
   },
   cloudflare: {

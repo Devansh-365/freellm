@@ -12,8 +12,8 @@ export const DEFAULT_MODELS: Record<string, string> = {
   groq: "openai/gpt-oss-120b",
   gemini: "gemini-3.5-flash-lite",
   nim: "nvidia/nemotron-3.5-lightning-30b-a3b",
-  cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  ollama: "llama3",
+  cloudflare: "@cf/google/gemma-4-26b-a4b-it",
+  ollama: "gemma4:e4b",
 };
 
 /**
