@@ -275,7 +275,7 @@ export class GatewayRouter {
       const mappedRequest = { ...request, model: resolvedModel };
 
       try {
-        const response = await provider.complete(mappedRequest);
+        const response = await provider.complete(mappedRequest, { deadline });
 
         if (response.status === 429) {
           const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));

@@ -6,6 +6,11 @@ import type {
   ProviderStats,
 } from "../types.js";
 
+export interface CompleteOptions {
+  deadline?: number;
+  signal?: AbortSignal;
+}
+
 export interface ProviderAdapter {
   readonly id: string;
   readonly name: string;
@@ -30,7 +35,12 @@ export interface ProviderAdapter {
   isAvailable(): boolean;
   getKeysStatus(): KeyStatus[];
 
-  complete(request: ChatCompletionRequest): Promise<Response>;
+  /**
+   * `options.deadline` is the router's absolute deadline (ms since epoch).
+   * Providers that queue requests locally, such as Z.ai, give up when it
+   * passes. Other providers ignore it.
+   */
+  complete(request: ChatCompletionRequest, options?: CompleteOptions): Promise<Response>;
   onSuccess(response: Response): void;
   onRateLimit(response: Response, retryAfterSeconds?: number): void;
   onError(): void;
