@@ -7,6 +7,7 @@
  * behavior.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_MODELS } from "../src/config.js";
 import { CloudflareProvider } from "../src/providers/cloudflare.js";
 import type { ChatCompletionRequest } from "../src/types.js";
 
@@ -26,7 +27,7 @@ function cf() {
 
 function baseRequest(overrides: Partial<ChatCompletionRequest> = {}): ChatCompletionRequest {
   return {
-    model: "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    model: "cloudflare/@cf/google/gemma-4-26b-a4b-it",
     messages: [{ role: "user", content: "hi" }],
     ...overrides,
   };
@@ -110,6 +111,13 @@ describe("CloudflareProvider.mapRequest", () => {
     expect(mapped.model).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   });
 
+  it("passes every catalog model id through without the 'cloudflare/' prefix", () => {
+    for (const m of new CloudflareProvider().models) {
+      const mapped = cf().exposeMapRequest(baseRequest({ model: m.id }));
+      expect(mapped.model).toBe(m.id.slice("cloudflare/".length));
+    }
+  });
+
   it("preserves messages, temperature, tools, and other untouched fields", () => {
     const tools = [
       {
@@ -133,9 +141,9 @@ describe("CloudflareProvider.mapRequest", () => {
 });
 
 describe("CloudflareProvider catalog", () => {
-  it("has exactly 3 models and every entry is tagged with provider 'cloudflare'", () => {
+  it("has exactly 7 models and every entry is tagged with provider 'cloudflare'", () => {
     const models = new CloudflareProvider().models;
-    expect(models).toHaveLength(3);
+    expect(models).toHaveLength(7);
     for (const m of models) {
       expect(m.provider).toBe("cloudflare");
     }
@@ -146,5 +154,39 @@ describe("CloudflareProvider catalog", () => {
     for (const m of models) {
       expect(m.id.startsWith("cloudflare/@cf/")).toBe(true);
     }
+  });
+
+  it("lists the December 2026 catalog in order, Gemma 4 first", () => {
+    expect(new CloudflareProvider().models.map((m) => m.id)).toEqual([
+      "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+      "cloudflare/@cf/zai-org/glm-4.7-flash",
+      "cloudflare/@cf/openai/gpt-oss-20b",
+      "cloudflare/@cf/openai/gpt-oss-120b",
+      "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "cloudflare/@cf/qwen/qwen3.8-27b",
+    ]);
+  });
+
+  it("no longer lists Qwen2.5 Coder 32B (no function calling, 32K context)", () => {
+    const ids = new CloudflareProvider().models.map((m) => m.id);
+    expect(ids).not.toContain("cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct");
+  });
+
+  it("flags vision only on Gemma 4, Mistral Small 3.1 and Qwen3.8", () => {
+    const vision = new CloudflareProvider().models
+      .filter((m) => m.supportsVision === true)
+      .map((m) => m.id);
+    expect(vision).toEqual([
+      "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+      "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "cloudflare/@cf/qwen/qwen3.8-27b",
+    ]);
+  });
+
+  it("contains the configured default model, so meta-models resolve to Gemma 4", () => {
+    const ids = new CloudflareProvider().models.map((m) => m.id);
+    expect(DEFAULT_MODELS.cloudflare).toBe("@cf/google/gemma-4-26b-a4b-it");
+    expect(ids).toContain(`cloudflare/${DEFAULT_MODELS.cloudflare}`);
   });
 });

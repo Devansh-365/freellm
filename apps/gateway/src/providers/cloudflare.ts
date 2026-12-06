@@ -29,7 +29,7 @@ import { BaseProvider, parseApiKeys } from "./base.js";
  *    Requiring both variables together keeps `isEnabled()` honest.
  *
  * Model ids are carried through verbatim. The base `mapRequest` strips
- * the `cloudflare/` prefix, leaving `@cf/meta/llama-3.3-70b-...` as the
+ * the `cloudflare/` prefix, leaving `@cf/google/gemma-4-26b-a4b-it` as the
  * model id Cloudflare expects. No override is needed.
  */
 export class CloudflareProvider extends BaseProvider {
@@ -42,18 +42,56 @@ export class CloudflareProvider extends BaseProvider {
     return `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1`;
   }
 
+  // Ordered roughly cheapest capable model first, by Workers AI neurons
+  // per million input/output tokens (free tier: 10,000 neurons/day). The
+  // router resolves meta-models to DEFAULT_MODELS.cloudflare (Gemma 4) and
+  // vision requests to the first entry with supportsVision.
+  //
+  // None of the five models added in December 2026 is on Cloudflare's
+  // JSON-mode supported list (developers.cloudflare.com/workers-ai/
+  // features/json-mode/, checked 2026-12-06), and neither is Mistral Small
+  // 3.1. Only Llama 3.3 70B is, so do not advertise JSON mode for the rest.
+  //
   // Removed in December 2026: llama-3.2-3b-instruct and
-  // deepseek-r1-distill-qwen-32b (deprecated 2026-11-20, now 410), and
-  // llama-3.1-8b-instruct-fast (dropped from the catalog in September).
+  // deepseek-r1-distill-qwen-32b (deprecated 2026-11-20, now 410),
+  // llama-3.1-8b-instruct-fast (dropped from the catalog in September),
+  // and Qwen2.5 Coder 32B (no function calling, 32K context).
   readonly models: ModelObject[] = [
     {
-      id: "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      // 9,091 / 27,273 neurons per M tokens, 256K context, tools, vision.
+      id: "cloudflare/@cf/google/gemma-4-26b-a4b-it",
       object: "model",
       created: 1700000000,
-      owned_by: "meta",
+      owned_by: "google",
+      provider: "cloudflare",
+      supportsVision: true,
+    },
+    {
+      // 5,500 / 36,400 neurons per M tokens, 131K context, tools.
+      id: "cloudflare/@cf/zai-org/glm-4.7-flash",
+      object: "model",
+      created: 1700000000,
+      owned_by: "zai-org",
       provider: "cloudflare",
     },
     {
+      // 18,182 / 27,273 neurons per M tokens, 128K context, tools.
+      id: "cloudflare/@cf/openai/gpt-oss-20b",
+      object: "model",
+      created: 1700000000,
+      owned_by: "openai",
+      provider: "cloudflare",
+    },
+    {
+      // 31,818 / 68,182 neurons per M tokens, 128K context, tools.
+      id: "cloudflare/@cf/openai/gpt-oss-120b",
+      object: "model",
+      created: 1700000000,
+      owned_by: "openai",
+      provider: "cloudflare",
+    },
+    {
+      // 31,876 / 50,488 neurons per M tokens, 128K context, tools, vision.
       // Cloudflare's namespace for this model is "mistralai", not "mistral".
       id: "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct",
       object: "model",
@@ -63,11 +101,23 @@ export class CloudflareProvider extends BaseProvider {
       supportsVision: true,
     },
     {
-      id: "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct",
+      // 26,668 / 204,805 neurons per M tokens, 24K context, tools. Was the
+      // default until December 2026; output is expensive in neurons.
+      id: "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      object: "model",
+      created: 1700000000,
+      owned_by: "meta",
+      provider: "cloudflare",
+    },
+    {
+      // 40,909 / 290,909 neurons per M tokens, 262K context, tools, vision.
+      // Last resort: the free daily neurons cover only ~34K output tokens.
+      id: "cloudflare/@cf/qwen/qwen3.8-27b",
       object: "model",
       created: 1700000000,
       owned_by: "qwen",
       provider: "cloudflare",
+      supportsVision: true,
     },
   ];
 
