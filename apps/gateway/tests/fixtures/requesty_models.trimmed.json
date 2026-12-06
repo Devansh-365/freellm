@@ -29,14 +29,7 @@
       "supports_computer_use": false,
       "supports_reasoning": true,
       "reasoning": {
-        "supported_efforts": [
-          "none",
-          "low",
-          "medium",
-          "high",
-          "xhigh",
-          "max"
-        ]
+        "supported_efforts": ["none", "low", "medium", "high", "xhigh", "max"]
       },
       "supports_image_generation": false,
       "supports_tool_calling": true,
@@ -85,14 +78,7 @@
       "supports_computer_use": false,
       "supports_reasoning": true,
       "reasoning": {
-        "supported_efforts": [
-          "none",
-          "low",
-          "medium",
-          "high",
-          "xhigh",
-          "max"
-        ]
+        "supported_efforts": ["none", "low", "medium", "high", "xhigh", "max"]
       },
       "supports_image_generation": false,
       "supports_tool_calling": true,
@@ -141,14 +127,7 @@
       "supports_computer_use": false,
       "supports_reasoning": true,
       "reasoning": {
-        "supported_efforts": [
-          "none",
-          "low",
-          "medium",
-          "high",
-          "xhigh",
-          "max"
-        ]
+        "supported_efforts": ["none", "low", "medium", "high", "xhigh", "max"]
       },
       "supports_image_generation": false,
       "supports_tool_calling": true,
@@ -177,17 +156,17 @@
       "created": 1796501636,
       "updated": 1796501648,
       "owned_by": "system",
-      "input_price": 1.54e-06,
-      "caching_price": 1.925e-06,
-      "cached_price": 2.86e-07,
-      "output_price": 4.84e-06,
+      "input_price": 1.54e-6,
+      "caching_price": 1.925e-6,
+      "cached_price": 2.86e-7,
+      "output_price": 4.84e-6,
       "pricing": [
         {
           "prompt_tokens_threshold": 0,
-          "input_price": 1.54e-06,
-          "caching_price": 1.925e-06,
-          "cached_price": 2.86e-07,
-          "output_price": 4.84e-06
+          "input_price": 1.54e-6,
+          "caching_price": 1.925e-6,
+          "cached_price": 2.86e-7,
+          "output_price": 4.84e-6
         }
       ],
       "max_output_tokens": 131072,
@@ -199,13 +178,7 @@
       "supports_computer_use": false,
       "supports_reasoning": true,
       "reasoning": {
-        "supported_efforts": [
-          "low",
-          "medium",
-          "high",
-          "xhigh",
-          "max"
-        ]
+        "supported_efforts": ["low", "medium", "high", "xhigh", "max"]
       },
       "supports_image_generation": false,
       "supports_tool_calling": true,

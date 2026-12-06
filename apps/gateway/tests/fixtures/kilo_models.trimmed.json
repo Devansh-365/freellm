@@ -7,12 +7,8 @@
       "created": 0,
       "description": "Rotates through available free models. Limited capability and no credits required. [Learn more](https://kilo.ai/docs/code-with-ai/agents/auto-model)\n\n**Warning** Prompts may be logged by the upstream provider and used to improve their services. Not suitable for production or sensitive data workloads.",
       "architecture": {
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text"],
+        "output_modalities": ["text"],
         "tokenizer": "Other"
       },
       "top_provider": {
@@ -59,16 +55,8 @@
       "description": "Tinsel Alpha is a small model for high-volume coding and tool-use tasks. Use it for focused code edits, tool calls, and pulling key information from documents. In a larger workflow,...",
       "architecture": {
         "modality": "text+image+file+audio+video->text",
-        "input_modalities": [
-          "text",
-          "image",
-          "video",
-          "file",
-          "audio"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text", "image", "video", "file", "audio"],
+        "output_modalities": ["text"],
         "tokenizer": "Other"
       },
       "top_provider": {
@@ -96,9 +84,7 @@
         "top_p"
       ],
       "expiration_date": null,
-      "inference_provider_ids": [
-        "stealth"
-      ],
+      "inference_provider_ids": ["stealth"],
       "isFree": true,
       "mayTrainOnYourPrompts": true,
       "opencode": {
@@ -113,9 +99,7 @@
         "reasoning_options": [
           {
             "type": "effort",
-            "values": [
-              "max"
-            ]
+            "values": ["max"]
           }
         ]
       }
@@ -127,12 +111,8 @@
       "description": "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and...",
       "architecture": {
         "modality": "text->text",
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text"],
+        "output_modalities": ["text"],
         "tokenizer": "Other"
       },
       "top_provider": {
@@ -161,9 +141,7 @@
         "top_p"
       ],
       "expiration_date": null,
-      "inference_provider_ids": [
-        "recursive"
-      ],
+      "inference_provider_ids": ["recursive"],
       "isFree": true,
       "mayTrainOnYourPrompts": true,
       "opencode": {
@@ -185,13 +163,8 @@
       "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
       "architecture": {
         "modality": "text+image->text",
-        "input_modalities": [
-          "text",
-          "image"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"],
         "tokenizer": "DeepSeek"
       },
       "top_provider": {
@@ -315,12 +288,7 @@
         "reasoning_options": [
           {
             "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "max"
-            ]
+            "values": ["none", "low", "high", "max"]
           }
         ]
       }

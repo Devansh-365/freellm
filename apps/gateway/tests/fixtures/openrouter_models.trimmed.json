@@ -17,12 +17,8 @@
       "context_length": 262144,
       "architecture": {
         "modality": "text->text",
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text"],
+        "output_modalities": ["text"],
         "tokenizer": "Router",
         "instruct_type": null
       },
@@ -77,12 +73,8 @@
       "context_length": 262144,
       "architecture": {
         "modality": "text->text",
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text"],
+        "output_modalities": ["text"],
         "tokenizer": "Other",
         "instruct_type": null
       },
@@ -137,12 +129,8 @@
       "context_length": 1000000,
       "architecture": {
         "modality": "text->text",
-        "input_modalities": [
-          "text"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text"],
+        "output_modalities": ["text"],
         "tokenizer": "Other",
         "instruct_type": null
       },
@@ -156,10 +144,7 @@
         "is_moderated": false
       },
       "per_request_limits": null,
-      "supported_parameters": [
-        "tool_choice",
-        "tools"
-      ],
+      "supported_parameters": ["tool_choice", "tools"],
       "default_parameters": {},
       "supported_voices": null,
       "knowledge_cutoff": null,
@@ -185,14 +170,8 @@
       "context_length": 1048576,
       "architecture": {
         "modality": "text+image+video->text",
-        "input_modalities": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output_modalities": [
-          "text"
-        ],
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"],
         "tokenizer": "Qwen",
         "instruct_type": null
       },
@@ -268,12 +247,7 @@
       "reasoning": {
         "mandatory": false,
         "default_enabled": true,
-        "supported_efforts": [
-          "xhigh",
-          "high",
-          "low",
-          "none"
-        ],
+        "supported_efforts": ["xhigh", "high", "low", "none"],
         "default_effort": "high"
       }
     }
