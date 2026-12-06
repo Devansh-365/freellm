@@ -6,24 +6,38 @@ description: All 5 supported LLM providers with their free tier limits and signu
 | Provider | Free Tier | Models | Get a Key |
 |----------|-----------|--------|-----------|
 | **Groq** | 30 req/min, 1,000 req/day, 8K tokens/min, 200K tokens/day per model, per organization | GPT-OSS 120B, GPT-OSS 20B, Qwen3.8 27B (preview) | [console.groq.com](https://console.groq.com) |
-| **Gemini** | Per Google Cloud project, varies by model (shown in AI Studio; about 15 req/min, 500 req/day for Flash-Lite) | Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen | [aistudio.google.com](https://aistudio.google.com) |
-| **NVIDIA NIM** | Prototyping trial, per-model limits not published | Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash | [build.nvidia.com](https://build.nvidia.com) |
-| **Cloudflare Workers AI** | 10,000 Neurons/day per account (resets 00:00 UTC) | Llama 3.3 70B, Mistral Small 3.1, Qwen2.5 Coder 32B | [dash.cloudflare.com](https://dash.cloudflare.com) |
-| **Ollama** | Unlimited (local) | Any local model | [ollama.com](https://ollama.com) |
+| **Gemini** | Per Google Cloud project, varies by model (shown in AI Studio; about 15 req/min, 500 req/day for Flash-Lite). Free-tier prompts may be used for training and human review | Gemini 4 Hydrogen, Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite (shuts down 2027-05-07), Gemma 4 26B, Gemma 4 31B | [aistudio.google.com](https://aistudio.google.com) |
+| **NVIDIA NIM** | Trial for internal testing and evaluation only, not for production. Per-model limits not published | Nemotron 3.5 Lightning 30B, Nemotron 3 Ultra 550B, Kimi K3.1 Pro, GLM 5.3 Flash, MiniMax M3.1 Flash, Mistral Large 4, Nemotron 3.5 Super VL 120B | [build.nvidia.com](https://build.nvidia.com) |
+| **Cloudflare Workers AI** | 10,000 Neurons/day per account, shared by all models (resets 00:00 UTC) | Gemma 4 26B (default), GLM-4.7 Flash, GPT-OSS 120B, GPT-OSS 20B, Mistral Small 3.1, Llama 3.3 70B, Qwen3.8 27B | [dash.cloudflare.com](https://dash.cloudflare.com) |
+| **Ollama** | Unlimited (local) | Any local model (meta-models prefer `gemma4:e4b`) | [ollama.com](https://ollama.com) |
 
-**Combined free capacity:** 12 hosted models plus any local Ollama model, all $0. Limits are counted per account, organization or project, not per key, so extra keys from the same account add no capacity (see [Multi-Key Rotation](/features/multi-key/)).
+**Combined free capacity:** 24 hosted models plus any local Ollama model, all $0. Limits are counted per account, organization or project, not per key, so extra keys from the same account add no capacity (see [Multi-Key Rotation](/features/multi-key/)).
+
+## Terms to know
+
+- **NVIDIA NIM** runs on NVIDIA's API trial. The [trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) allow use "for internal testing and evaluation purposes, not in production."
+- **Gemini** free tier: Google may use your prompts and responses to improve its products, and human reviewers may read them, so do not send sensitive or personal data. The free tier is also not for serving users in the EEA, UK or Switzerland. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
+- **Gemini 3.1 Flash-Lite** shuts down on 2027-05-07. Google names `gemini-3.5-flash-lite`, which FreeLLM already serves, as its replacement.
+- **Groq** applies limits per organization, and its [Acceptable Use Policy](https://console.groq.com/docs/legal/ai-policy) prohibits using multiple accounts or organizations to exceed them. Use keys from your own organization only.
 
 ## Adding API keys
 
-Set the corresponding env var. Each accepts a single key OR a comma-separated list:
+Set the corresponding env var. Each accepts a single key OR a comma-separated list of keys from your own account:
 
 ```bash
-GROQ_API_KEY=gsk_...,gsk_another,gsk_third   # rotated round-robin
+GROQ_API_KEY=gsk_...   # one key from your own Groq organization
 GEMINI_API_KEY=AI...
 NVIDIA_NIM_API_KEY=nvapi-...
 CLOUDFLARE_ACCOUNT_ID=...
 CLOUDFLARE_API_KEY=...
 OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODELS=gemma4:e4b
 ```
 
 Only the providers with valid keys are enabled at runtime. You don't need to provide all five.
+
+## Ollama
+
+Ollama needs no key for a local install. List the models you have pulled in `OLLAMA_MODELS`. Meta-models use `gemma4:e4b` when it is in that list, and otherwise the first model listed.
+
+`OLLAMA_API_KEY` is optional, for hosts that require auth such as paid Ollama Cloud. When it is set, FreeLLM sends it as a bearer token. The key does not enable Ollama on its own, so point `OLLAMA_BASE_URL` at that host too. Ollama Cloud runs on Ollama's servers, so your prompts leave your machine.
