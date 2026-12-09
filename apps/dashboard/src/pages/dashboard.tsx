@@ -6,13 +6,24 @@ import {
 } from "@/api/hooks";
 import { BrowserTokensCard } from "@/components/browser-tokens-card";
 import { MetricsRow } from "@/components/metrics-row";
-import { ProviderCard } from "@/components/provider-card";
-import { RequestTable } from "@/components/request-table";
+import { ProviderList } from "@/components/provider-list";
+import { RequestFeed } from "@/components/request-feed";
 import { RoutingToggle } from "@/components/routing-toggle";
 import { VirtualKeysPanel } from "@/components/virtual-keys-panel";
 import { useQueryClient } from "@tanstack/react-query";
-import { Server } from "lucide-react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
+
+function SectionHead({ id, title, meta }: { id: string; title: string; meta?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 id={id} className="font-pixel text-[1.375rem] leading-none">
+        {title}
+      </h2>
+      {meta && <span className="font-mono text-[11px] text-muted-foreground">{meta}</span>}
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
@@ -40,28 +51,51 @@ export default function Dashboard() {
 
   if (isLoading && !status) {
     return (
-      <div className="animate-pulse space-y-8">
-        <div className="h-10 w-48 bg-muted rounded" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="h-32 bg-card rounded-lg" />
-          <div className="h-32 bg-card rounded-lg" />
-          <div className="h-32 bg-card rounded-lg" />
+      <div
+        className="animate-pulse space-y-10"
+        aria-busy="true"
+        aria-label="Loading gateway status"
+      >
+        <div className="h-16 w-72 bg-muted" />
+        <div className="h-40 border border-border bg-card" />
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="h-96 border border-border bg-card" />
+          <div className="h-96 border border-border bg-card" />
         </div>
       </div>
     );
   }
 
+  if (!status) {
+    return (
+      <div className="border border-destructive/40 bg-card px-6 py-10 text-center">
+        <p className="text-sm font-medium">The gateway did not answer.</p>
+        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+          Check that it is running, then this page retries every 3 seconds.
+        </p>
+      </div>
+    );
+  }
+
+  const live = status.providers.filter((p) => p.enabled).length;
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+    <div className="animate-in fade-in space-y-10 duration-500">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-mono font-semibold tracking-tight">Gateway Status</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Real-time metrics and routing control.
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-link">
+            <span className="h-1.5 w-1.5 animate-pulse bg-current" aria-hidden="true" />
+            Live
+          </p>
+          <h1 className="mt-2 font-pixel text-[2.5rem] leading-none tracking-tight">
+            Gateway status
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Traffic, provider health and routing. Refreshes every 3 seconds.
           </p>
         </div>
         <RoutingToggle
-          strategy={status?.routingStrategy}
+          strategy={status.routingStrategy}
           onToggle={(checked) =>
             updateRouting.mutate({ data: { strategy: checked ? "round_robin" : "random" } })
           }
@@ -69,41 +103,43 @@ export default function Dashboard() {
         />
       </div>
 
-      <MetricsRow
-        total={status?.totalRequests ?? 0}
-        success={status?.successRequests ?? 0}
-        failed={status?.failedRequests ?? 0}
-        tokens={status?.usage?.totalTokens ?? 0}
-        cacheHits={status?.cache?.hits ?? 0}
-        cacheHitRate={status?.cache?.hitRate ?? 0}
-      />
+      <MetricsRow status={status} />
 
-      <div>
-        <h2 className="text-lg font-mono font-semibold mb-4 flex items-center gap-2 text-foreground">
-          <Server className="w-4 h-4 text-muted-foreground" /> Providers
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-          {status?.providers.map((provider) => (
-            <ProviderCard
-              key={provider.id}
-              provider={provider}
-              onReset={(id) => resetCircuitBreaker.mutate({ providerId: id })}
-              resetPending={resetCircuitBreaker.isPending}
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <section aria-labelledby="providers-heading" className="min-w-0">
+          <SectionHead
+            id="providers-heading"
+            title="Providers"
+            meta={`${live} live · ${status.providers.length - live} no key`}
+          />
+          <ProviderList
+            providers={status.providers}
+            onReset={(id) => resetCircuitBreaker.mutate({ providerId: id })}
+            resetPending={resetCircuitBreaker.isPending}
+          />
+        </section>
+
+        <aside className="min-w-0 space-y-10">
+          <section aria-labelledby="requests-heading">
+            <SectionHead
+              id="requests-heading"
+              title="Recent requests"
+              meta={
+                status.recentRequests.length ? `last ${status.recentRequests.length}` : undefined
+              }
             />
-          ))}
-        </div>
-      </div>
+            <RequestFeed requests={status.recentRequests} />
+          </section>
 
-      {/* Trust row: virtual keys and browser token status side by side on
-          large screens, stacked on mobile. Virtual keys renders nothing
-          when no keys are loaded, so the browser-token card takes the
-          full width in that case via the grid's auto-fill behaviour. */}
-      <div className="flex flex-col lg:flex-row gap-3 items-start">
-        <VirtualKeysPanel />
-        {status?.browserTokens && <BrowserTokensCard info={status.browserTokens} />}
+          <section aria-labelledby="access-heading">
+            <SectionHead id="access-heading" title="Access" />
+            <div className="space-y-3">
+              <VirtualKeysPanel />
+              {status.browserTokens && <BrowserTokensCard info={status.browserTokens} />}
+            </div>
+          </section>
+        </aside>
       </div>
-
-      <RequestTable requests={status?.recentRequests ?? []} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { AuthGate } from "@/components/auth-gate";
 import { Layout } from "@/components/layout";
 import { isAuthError } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 import Dashboard from "@/pages/dashboard";
 import Models from "@/pages/models";
 import NotFound from "@/pages/not-found";
@@ -32,6 +33,7 @@ function Router() {
 }
 
 function App() {
+  const { resolved } = useTheme();
   return (
     <QueryClientProvider client={queryClient}>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
@@ -39,7 +41,20 @@ function App() {
           <Router />
         </AuthGate>
       </WouterRouter>
-      <Toaster theme="dark" position="bottom-right" />
+      <Toaster
+        theme={resolved}
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            borderRadius: 0,
+            background: "hsl(var(--popover))",
+            border: "1px solid hsl(var(--border))",
+            color: "hsl(var(--foreground))",
+            fontFamily: "var(--app-font-mono)",
+            fontSize: "13px",
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

@@ -64,67 +64,56 @@ const rows = [
 // biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below
 function cell(value: boolean | string) {
   if (value === true) return { text: "✓", className: "yes" };
-  if (value === false) return { text: "—", className: "no" };
+  if (value === false) return { text: "No", className: "no" };
   return { text: value, className: "" };
 }
 ---
 
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">vs the alternatives</span>
-      <h2>The free-tier-first LLM gateway</h2>
-      <p class="lead">
-        Other gateways assume you pay per token. FreeLLM assumes you don't.
-        That's why multi-key rotation and zero-markup pricing exist here and nowhere else.
+<section class="ht-section" id="compare">
+  <div class="ht-frame">
+    <div class="ht-head">
+      <div>
+        <span class="ht-kicker">vs the alternatives</span>
+        <h2>The free-tier-first LLM gateway</h2>
+      </div>
+      <p>
+        Other gateways assume you pay per token. FreeLLM assumes you don't, which is why
+        multi-key rotation and zero-markup pricing are built in.
       </p>
     </div>
-    <div class="comparison-shell">
-      <div style="overflow-x: auto;">
-        <table class="comparison-table">
-          <thead>
-            <tr>
-              <th>Feature</th>
-              <th class="freellm-col">FreeLLM</th>
-              <th>LiteLLM</th>
-              <th>OpenRouter</th>
-              <th>Portkey</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const f = cell(r.freellm);
-              const l = cell(r.litellm);
-              const o = cell(r.openrouter);
-              const p = cell(r.portkey);
-              return (
-                <tr>
-                  <td>{r.feature}</td>
-                  <td class={`freellm-col ${f.className}`}>{f.text}</td>
-                  <td class={l.className}>{l.text}</td>
-                  <td class={o.className}>{o.text}</td>
-                  <td class={p.className}>{p.text}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <div class="ht-table-wrap">
+      <table class="ht-table">
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            <th scope="col" class="us">FreeLLM</th>
+            <th scope="col">LiteLLM</th>
+            <th scope="col">OpenRouter</th>
+            <th scope="col">Portkey</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const f = cell(r.freellm);
+            const l = cell(r.litellm);
+            const o = cell(r.openrouter);
+            const p = cell(r.portkey);
+            return (
+              <tr>
+                <th scope="row" style="font-weight: 400">{r.feature}</th>
+                <td class={`us ${f.className}`}>{f.text}</td>
+                <td class={l.className}>{l.text}</td>
+                <td class={o.className}>{o.text}</td>
+                <td class={p.className}>{p.text}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
-    <p class="comparison-note">
+    <p class="ht-note">
       OpenRouter is compared here as a hosted gateway. FreeLLM can also use OpenRouter's free
       models as one optional fallback, and those requests go through OpenRouter.
     </p>
   </div>
 </section>
-
-<style>
-  .comparison-note {
-    max-width: 1080px;
-    margin: 1.25rem auto 0;
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: hsl(0 0% 55%);
-    text-align: center;
-  }
-</style>

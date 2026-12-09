@@ -1,24 +1,23 @@
 ---
----
+import { Code } from "astro:components";
+import { codeTheme } from "../styles/code-theme.mjs";
 
-<section class="section code-section">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Drop-in replacement</span>
-      <h2>Change one line. Keep your code.</h2>
-      <p class="lead">
-        Any OpenAI-compatible SDK works. Swap your base URL. That's it.
-      </p>
-    </div>
-    <div class="code-tabs">
-      <div class="code-tabs-inner">
-        <div class="tab-buttons" role="tablist">
-          <button class="tab-button active" data-tab="python" role="tab">Python</button>
-          <button class="tab-button" data-tab="typescript" role="tab">TypeScript</button>
-          <button class="tab-button" data-tab="curl" role="tab">curl</button>
-        </div>
-        <div class="tab-content" id="tab-python">
-          <pre><code>{`from openai import OpenAI
+// Marks the lines that change when you switch to FreeLLM.
+const highlight = (lines: number[]) => ({
+  name: "freellm-highlight-lines",
+  line(node: unknown, line: number) {
+    // biome-ignore lint/suspicious/noExplicitAny: Shiki passes this as the transformer context
+    if (lines.includes(line)) (this as any).addClassToHast(node, "hl");
+  },
+});
+
+const tabs = [
+  {
+    id: "python",
+    label: "Python",
+    lang: "python",
+    lines: [4, 9],
+    code: `from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:3000/v1",
@@ -30,11 +29,14 @@ response = client.chat.completions.create(
     messages=[{"role": "user", "content": "Hello!"}],
 )
 
-print(response.choices[0].message.content)
-print("Provider used:", response.x_freellm_provider)`}</code></pre>
-        </div>
-        <div class="tab-content" id="tab-typescript" hidden>
-          <pre><code>{`import OpenAI from "openai";
+print(response.choices[0].message.content)`,
+  },
+  {
+    id: "typescript",
+    label: "TypeScript",
+    lang: "typescript",
+    lines: [4, 9],
+    code: `import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:3000/v1",
@@ -46,31 +48,79 @@ const response = await client.chat.completions.create({
   messages: [{ role: "user", content: "Explain recursion." }],
 });
 
-console.log(response.choices[0].message.content);`}</code></pre>
-        </div>
-        <div class="tab-content" id="tab-curl" hidden>
-          <pre><code>{`curl http://localhost:3000/v1/chat/completions \\
+console.log(response.choices[0].message.content);`,
+  },
+  {
+    id: "curl",
+    label: "curl",
+    lang: "bash",
+    lines: [1, 4],
+    code: `curl http://localhost:3000/v1/chat/completions \\
   -H "Content-Type: application/json" \\
   -d '{
     "model": "free",
     "messages": [{"role": "user", "content": "Hello!"}]
-  }'`}</code></pre>
-        </div>
+  }'`,
+  },
+];
+---
+
+<section class="ht-section" id="code">
+  <div class="ht-frame">
+    <div class="ht-head">
+      <div>
+        <span class="ht-kicker">Drop-in replacement</span>
+        <h2>Change one line. Keep your code.</h2>
       </div>
+      <p>
+        Any OpenAI-compatible SDK works. Point the base URL at your FreeLLM instance and pick
+        <code>free-fast</code>, <code>free-smart</code> or <code>free</code> as the model.
+      </p>
+    </div>
+    <div class="ht-code" data-tabs>
+      <div class="ht-tabs" role="tablist" aria-label="Code examples">
+        {tabs.map((t, i) => (
+          <button
+            class="ht-tab"
+            id={`tab-${t.id}`}
+            role="tab"
+            aria-selected={i === 0 ? "true" : "false"}
+            aria-controls={`panel-${t.id}`}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t, i) => (
+        <div id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+          <Code code={t.code} lang={t.lang as "python"} theme={codeTheme as never} transformers={[highlight(t.lines)]} />
+        </div>
+      ))}
     </div>
   </div>
 </section>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>(".tab-button");
-  const contents = document.querySelectorAll<HTMLDivElement>(".tab-content");
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.dataset.tab;
-      buttons.forEach((b) => b.classList.toggle("active", b === btn));
-      contents.forEach((c) => {
-        c.hidden = c.id !== `tab-${tab}`;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !on;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        select(next);
+        next.focus();
       });
     });
-  });
+  }
 </script>

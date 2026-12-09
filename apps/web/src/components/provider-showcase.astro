@@ -1,4 +1,6 @@
 ---
+import ProviderLogo from "./provider-logo.astro";
+
 // optIn: off until the operator turns it on, even with a key (Kilo needs no key).
 // trains: privacy label free-tier-trains (apps/gateway/src/routing/privacy.ts).
 const providers = [
@@ -68,67 +70,39 @@ const providers = [
 ];
 ---
 
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Ten free providers</span>
-      <h2>Stitched into one endpoint</h2>
-      <p class="lead">
-        Sign up for whichever providers you want. Paste the keys into one .env file.
-        FreeLLM handles the routing, the rate limits, and the failover.
+<section class="ht-section" id="providers">
+  <div class="ht-frame">
+    <div class="ht-head">
+      <div>
+        <span class="ht-kicker">Ten free providers</span>
+        <h2>Stitched into one endpoint</h2>
+      </div>
+      <p>
+        Sign up for whichever providers you want and paste the keys into one .env file. FreeLLM
+        handles the routing, the rate limits and the failover.
       </p>
     </div>
-    <div class="provider-grid">
+    <ul class="ht-providers">
       {providers.map((p) => (
-        <div class="provider-card">
-          <div class="provider-card-inner">
-            <h3 class="name">
-              {p.name}
-              {p.optIn && <span class="opt-in">Opt-in</span>}
-            </h3>
-            <p class="rpm">{p.rpm}</p>
-            <p class="models">{p.models}</p>
-            {p.trains && <p class="trains">May train on prompts</p>}
+        <li class="ht-provider">
+          <h3><ProviderLogo name={p.name} size="1.375rem" />{p.name}</h3>
+          <p class="limit">{p.rpm}</p>
+          <p class="models">{p.models}</p>
+          <div class="ht-tags">
+            {p.optIn && <span class="ht-tag optin">Opt-in</span>}
+            {p.trains ? (
+              <span class="ht-tag">May train on prompts</span>
+            ) : (
+              <span class="ht-tag private">No training</span>
+            )}
           </div>
-        </div>
+        </li>
       ))}
-    </div>
-    <div class="capacity-callout">
-      <div class="capacity-callout-inner">
-        Limits apply per account, project or organization, not per key.<br />
-        When one provider runs out, <strong>the next one answers</strong>. All <strong>$0</strong>.<br />
-        Send <code>X-FreeLLM-Privacy: no-training</code> to skip providers that may train on prompts.
-      </div>
-    </div>
+    </ul>
+    <p class="ht-note">
+      Limits apply per account, project or organization, not per key. When one provider runs out,
+      the next one answers. Send <code>X-FreeLLM-Privacy: no-training</code> to skip the providers
+      that may train on prompts.
+    </p>
   </div>
 </section>
-
-<style>
-  .opt-in {
-    display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.125rem 0.5rem;
-    border-radius: 999px;
-    border: 1px solid hsl(38 90% 55% / 0.35);
-    color: hsl(38 90% 62%);
-    font-family: "Geist Mono", monospace;
-    font-size: 0.625rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    vertical-align: middle;
-  }
-
-  .trains {
-    margin: 0.75rem 0 0;
-    font-family: "Geist Mono", monospace;
-    font-size: 0.6875rem;
-    color: hsl(0 0% 50%);
-  }
-
-  code {
-    font-family: "Geist Mono", monospace;
-    font-size: 0.875em;
-    color: hsl(158 50% 65%);
-  }
-</style>

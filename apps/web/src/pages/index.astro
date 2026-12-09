@@ -1,23 +1,25 @@
 ---
-import "../styles/theme.css";
-import "../styles/landing.css";
-import LandingHeader from "../components/landing-header.astro";
-import LandingFooter from "../components/landing-footer.astro";
+import "../styles/halftone.css";
+import StickyNav from "../components/sticky-nav.astro";
 import Hero from "../components/hero.astro";
-import StatsBar from "../components/stats-bar.astro";
 import FeatureGrid from "../components/feature-grid.astro";
+import DashboardShowcase from "../components/dashboard-showcase.astro";
 import ProviderShowcase from "../components/provider-showcase.astro";
 import CodeTabs from "../components/code-tabs.astro";
 import ComparisonTable from "../components/comparison-table.astro";
-import DeployButtons from "../components/deploy-buttons.astro";
+import LandingCta from "../components/landing-cta.astro";
+import SiteFooter from "../components/site-footer.astro";
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/geist-pixel/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/halftone/hero.png" as="image" />
+    <meta name="theme-color" content="#0420e8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -135,23 +137,17 @@ import DeployButtons from "../components/deploy-buttons.astro";
       }
     </script>
   </head>
-  <body>
-    <LandingHeader />
+  <body class="ht">
+    <Hero />
+    <StickyNav />
     <main>
-      <Hero />
-      <StatsBar />
       <FeatureGrid />
+      <DashboardShowcase />
       <ProviderShowcase />
       <CodeTabs />
       <ComparisonTable />
-      <section class="cta">
-        <div class="container">
-          <h2>Worst case: you delete it.</h2>
-          <p>Two minutes to deploy, $0 to run. The decision takes longer than the setup.</p>
-          <DeployButtons />
-        </div>
-      </section>
     </main>
-    <LandingFooter />
+    <LandingCta />
+    <SiteFooter />
   </body>
 </html>

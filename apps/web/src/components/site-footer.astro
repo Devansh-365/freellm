@@ -1,0 +1,94 @@
+---
+const repo = "https://github.com/Devansh-365/freellm";
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { href: "/quickstart/", label: "Quickstart" },
+      { href: "/features/multi-key/", label: "Multi-key rotation" },
+      { href: "/features/token-usage/", label: "Token tracking" },
+      { href: "/comparison/", label: "Compare" },
+    ],
+  },
+  {
+    title: "Reference",
+    links: [
+      { href: "/reference/api/", label: "API" },
+      { href: "/reference/providers/", label: "Providers" },
+      { href: "/reference/configuration/", label: "Configuration" },
+      { href: "/features/circuit-breakers/", label: "Circuit breakers" },
+    ],
+  },
+  {
+    title: "Alternatives",
+    links: [
+      { href: "/alternatives/openai/", label: "vs OpenAI API" },
+      { href: "/alternatives/openrouter/", label: "vs OpenRouter" },
+      { href: "/alternatives/litellm/", label: "vs LiteLLM" },
+      { href: "/alternatives/groq/", label: "vs Groq alone" },
+    ],
+  },
+  {
+    title: "Community",
+    links: [
+      { href: repo, label: "GitHub", external: true },
+      { href: `${repo}/issues`, label: "Issues", external: true },
+      { href: `${repo}/blob/main/CHANGELOG.md`, label: "Changelog", external: true },
+      { href: `${repo}/blob/main/LICENSE`, label: "MIT license", external: true },
+    ],
+  },
+];
+---
+
+<footer class="ht-footer">
+  <div class="ht-frame">
+    <div class="ht-footer-grid">
+      <div class="ht-footer-brand">
+        <a href="/" class="ht-brand">
+          <span class="ht-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+              <path d="M3 5c6 0 7 7 10 7M3 12h10M3 19c6 0 7-7 10-7" />
+              <path d="M13 12h8" />
+              <rect x="11" y="10" width="4" height="4" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          FreeLLM
+        </a>
+        <p>One OpenAI-compatible endpoint for ten free LLM providers.</p>
+        <a href={repo} target="_blank" rel="noopener" class="ht-btn ht-btn-dark ht-btn-sm">Star on GitHub</a>
+      </div>
+      {columns.map((col) => (
+        <nav class="ht-footer-col" aria-label={col.title}>
+          <h2>{col.title}</h2>
+          <ul>
+            {col.links.map((l) => (
+              <li>
+                {l.external ? (
+                  <a href={l.href} target="_blank" rel="noopener">{l.label}</a>
+                ) : (
+                  <a href={l.href}>{l.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+
+    <div class="ht-footer-word" aria-hidden="true">
+      <!-- viewBox is the measured ink box of "FreeLLM" in Geist Pixel at 100px,
+           so the word spans the frame edge to edge at any width. -->
+      <svg viewBox="7.6 -72.2 380 72.2" preserveAspectRatio="xMidYMid meet">
+        <text x="0" y="0" font-family="'Geist Pixel', monospace" font-size="100" fill="currentColor">FreeLLM</text>
+      </svg>
+    </div>
+
+    <div class="ht-footer-bottom">
+      <span>MIT licensed · v2.2.0 · Made for indie devs</span>
+      <span class="ht-footer-legal">
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </span>
+    </div>
+  </div>
+</footer>

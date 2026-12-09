@@ -26,7 +26,10 @@ Drop-in for any OpenAI SDK. Swap the base URL. Keep your code.
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/_0jAQr?referralCode=3z4ZBN&utm_medium=integration&utm_source=template&utm_campaign=generic) &nbsp; [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Devansh-365/freellm)
 
-![FreeLLM Dashboard](docs/screenshots/dashboard-demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard.png">
+  <img alt="FreeLLM dashboard with sample data: request totals, provider health with logos, and the live request log" src="docs/screenshots/dashboard-light.png">
+</picture>
 
 </div>
 
@@ -460,11 +463,14 @@ Request-side headers you can opt into:
 
 ## Dashboard
 
-A built-in web UI for monitoring your gateway in real time. Provider health, cache hit rate, per-provider token usage, multi-key status, live request log, routing controls, and circuit breaker management.
+A built-in web UI for monitoring your gateway in real time. Provider health, cache hit rate, per-provider token usage, multi-key status, live request log, routing controls, and circuit breaker management. It follows your system's light or dark setting, and the toggle in the header pins either one.
 
 The dashboard page itself always loads, even when the gateway requires a key. If `FREELLM_API_KEY`, `FREELLM_ADMIN_KEY`, or virtual keys are configured, the dashboard shows a sign-in screen. Enter your `FREELLM_ADMIN_KEY`, or `FREELLM_API_KEY` if you haven't set an admin key. The key is kept for the browser tab unless you tick "Remember on this device", and "Sign out" in the header clears it.
 
-![Models Page](docs/screenshots/models.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/models.png">
+  <img alt="FreeLLM dashboard Models page listing every model by provider" src="docs/screenshots/models-light.png">
+</picture>
 
 ## Contributing
 

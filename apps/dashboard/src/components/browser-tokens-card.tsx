@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { BookOpen, ExternalLink, ShieldCheck, ShieldOff } from "lucide-react";
+import { BookOpen, ExternalLink, ShieldOff } from "lucide-react";
 
 /**
  * Dashboard card surfacing the FREELLM_TOKEN_SECRET boot state.
@@ -22,106 +21,67 @@ interface BrowserTokensCardProps {
 const DOCS_URL = "https://freellms.vercel.app/browser-integration/";
 
 export function BrowserTokensCard({ info }: BrowserTokensCardProps) {
-  const Icon = info.enabled ? ShieldCheck : ShieldOff;
-
   return (
-    <Card
-      className={cn(
-        "overflow-hidden border-white/[0.04] bg-card transition-colors duration-200 w-full lg:max-w-md",
-      )}
-    >
-      <CardHeader className="pb-3 border-b border-white/[0.04]">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className={cn(
-                "flex items-center justify-center w-9 h-9 rounded-md shrink-0 transition-colors duration-200",
-                info.enabled
-                  ? "bg-emerald-500/10 text-emerald-400"
-                  : "bg-muted text-muted-foreground",
-              )}
-            >
-              <Icon className="w-4 h-4" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <CardTitle className="font-mono text-base">Browser Tokens</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Stateless short-lived tokens for static sites
-              </CardDescription>
-            </div>
-          </div>
-          <Badge
-            variant="outline"
-            className={cn(
-              "uppercase text-[10px] tracking-wider flex items-center gap-1 shrink-0",
-              info.enabled
-                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/15"
-                : "bg-muted text-muted-foreground border-white/[0.06]",
-            )}
-          >
-            <span
-              className={cn(
-                "w-1.5 h-1.5 rounded-full",
-                info.enabled ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground",
-              )}
-              aria-hidden="true"
-            />
-            {info.enabled ? "Enabled" : "Disabled"}
-          </Badge>
+    <section className="border border-border bg-card" aria-labelledby="browser-tokens-heading">
+      <header className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="min-w-0">
+          <h3 id="browser-tokens-heading" className="text-sm font-semibold">
+            Browser tokens
+          </h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Short-lived tokens for static sites
+          </p>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-4 space-y-3">
-        <div className="grid grid-cols-2 gap-2 text-sm font-mono">
-          <div className="flex flex-col p-2 bg-white/[0.02] rounded-lg border border-white/[0.04]">
-            <span className="text-muted-foreground text-[10px] uppercase tracking-wider">
-              Max TTL
-            </span>
-            <span className="text-foreground tabular-nums">
-              {Math.floor(info.maxTtlSeconds / 60)} min
-            </span>
-          </div>
-          <div className="flex flex-col p-2 bg-white/[0.02] rounded-lg border border-white/[0.04]">
-            <span className="text-muted-foreground text-[10px] uppercase tracking-wider">
-              Min secret
-            </span>
-            <span className="text-foreground tabular-nums">{info.minSecretBytes} bytes</span>
-          </div>
-        </div>
-
-        {!info.enabled && (
-          <div className="flex items-start gap-2 p-2 rounded-md border border-amber-500/20 bg-amber-500/5 text-[11px] text-amber-500 leading-snug">
-            <ShieldOff className="w-3 h-3 mt-0.5 shrink-0" strokeWidth={1.75} />
-            <span>
-              Set <span className="font-mono">FREELLM_TOKEN_SECRET</span> to at least{" "}
-              <span className="font-mono">{info.minSecretBytes}</span> bytes and restart to enable
-              issuing browser-safe tokens.
-            </span>
-          </div>
-        )}
-
-        <a
-          href={DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            "group flex items-center justify-between px-3 py-2 rounded-md",
-            "border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.04]",
-            "text-xs font-mono text-muted-foreground hover:text-foreground",
-            "transition-colors duration-200 cursor-pointer",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-          aria-label="Browser integration guide (opens in new tab)"
+        <Badge
+          variant="outline"
+          className={info.enabled ? "border-ok/30 text-ok" : "border-border text-muted-foreground"}
         >
-          <span className="flex items-center gap-2">
-            <BookOpen className="w-3 h-3" strokeWidth={1.75} />
-            Browser integration guide
-          </span>
-          <ExternalLink
-            className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity"
-            strokeWidth={1.75}
+          <span
+            className={cn("h-1.5 w-1.5", info.enabled ? "bg-ok" : "bg-muted-foreground")}
+            aria-hidden="true"
           />
-        </a>
-      </CardContent>
-    </Card>
+          {info.enabled ? "On" : "Off"}
+        </Badge>
+      </header>
+
+      <dl className="grid grid-cols-2 border-b border-border">
+        <div className="px-4 py-3">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            Max TTL
+          </dt>
+          <dd className="mt-1 font-mono text-[13px]">{Math.floor(info.maxTtlSeconds / 60)} min</dd>
+        </div>
+        <div className="border-l border-border px-4 py-3">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            Min secret
+          </dt>
+          <dd className="mt-1 font-mono text-[13px]">{info.minSecretBytes} bytes</dd>
+        </div>
+      </dl>
+
+      {!info.enabled && (
+        <p className="flex items-start gap-2 border-b border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          <ShieldOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden="true" />
+          <span>
+            Set <code className="font-mono text-foreground">FREELLM_TOKEN_SECRET</code> to at least{" "}
+            {info.minSecretBytes} bytes and restart to issue browser-safe tokens.
+          </span>
+        </p>
+      )}
+
+      <a
+        href={DOCS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex items-center justify-between px-4 py-2.5 font-mono text-xs text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="flex items-center gap-2">
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          Browser integration guide
+        </span>
+        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        <span className="sr-only">(opens in new tab)</span>
+      </a>
+    </section>
   );
 }

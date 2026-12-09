@@ -1,5 +1,6 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import { codeTheme } from "./src/styles/code-theme.mjs";
 
 export default defineConfig({
   site: "https://freellm.dev",
@@ -8,12 +9,22 @@ export default defineConfig({
       title: "FreeLLM",
       description:
         "OpenAI-compatible gateway aggregating 10 free LLM providers with automatic failover, multi-key rotation, and a real-time dashboard.",
+      // Same blue mark as the landing page's sticky bar, with the name beside it.
       logo: {
-        src: "./src/assets/logo.svg",
-        replacesTitle: true,
+        src: "./src/assets/brand-mark.svg",
       },
       favicon: "/favicon.svg",
       head: [
+        {
+          tag: "link",
+          attrs: {
+            rel: "preload",
+            href: "/fonts/geist-pixel/GeistPixel-Square.woff2",
+            as: "font",
+            type: "font/woff2",
+            crossorigin: "",
+          },
+        },
         {
           tag: "link",
           attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -38,6 +49,18 @@ export default defineConfig({
         github: "https://github.com/Devansh-365/freellm",
       },
       customCss: ["./src/styles/theme.css"],
+      expressiveCode: {
+        themes: [codeTheme],
+        styleOverrides: {
+          borderRadius: "0px",
+          borderColor: "#2e2925",
+          codeFontFamily: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace",
+          uiFontFamily: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace",
+          frames: {
+            shadowColor: "transparent",
+          },
+        },
+      },
       sidebar: [
         {
           label: "Getting Started",
@@ -82,7 +105,8 @@ export default defineConfig({
         },
       ],
       components: {
-        // Override Starlight's default head/footer when needed later
+        // Segmented system / light / dark control instead of a dropdown.
+        ThemeSelect: "./src/components/docs/ThemeSelect.astro",
       },
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       lastUpdated: true,

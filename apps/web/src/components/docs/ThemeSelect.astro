@@ -1,0 +1,162 @@
+---
+// Replaces Starlight's theme dropdown with a three-way segmented control
+// (system, light, dark) in the landing page's square, bordered style.
+//
+// It keeps Starlight's storage contract: localStorage "starlight-theme" holds
+// "light", "dark" or "" for system, and Starlight's inline ThemeProvider
+// script still applies the saved theme before first paint.
+import { Icon } from "@astrojs/starlight/components";
+
+const options = [
+  { value: "auto", label: "System", icon: "laptop" },
+  { value: "light", label: "Light", icon: "sun" },
+  { value: "dark", label: "Dark", icon: "moon" },
+] as const;
+---
+
+<freellm-theme-toggle>
+  <div class="theme-toggle" role="radiogroup" aria-label={Astro.locals.t("themeSelect.accessibleLabel")}>
+    {
+      options.map((o) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={o.value === "auto" ? "true" : "false"}
+          tabindex={o.value === "auto" ? "0" : "-1"}
+          data-theme-value={o.value}
+          title={o.label}
+        >
+          <Icon name={o.icon} size="1rem" />
+          <span class="sr-only">{o.label}</span>
+        </button>
+      ))
+    }
+  </div>
+</freellm-theme-toggle>
+
+{/* Mark the saved choice before first paint so the control never flashes "System". */}
+<script is:inline>
+  (() => {
+    const saved = localStorage.getItem("starlight-theme") || "auto";
+    for (const b of document.querySelectorAll("freellm-theme-toggle [data-theme-value]")) {
+      const on = b.dataset.themeValue === saved;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+  })();
+</script>
+
+<script>
+  type Theme = "auto" | "dark" | "light";
+
+  const storageKey = "starlight-theme";
+  const parseTheme = (value: unknown): Theme =>
+    value === "dark" || value === "light" ? value : "auto";
+  const loadTheme = (): Theme => parseTheme(localStorage.getItem(storageKey));
+  const systemTheme = () =>
+    matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      this.sync(loadTheme());
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-theme-value]")];
+      for (const button of buttons) {
+        button.addEventListener("click", () => applyTheme(parseTheme(button.dataset.themeValue)));
+      }
+      // Radio group keys: arrows move the selection, Home and End jump to the ends.
+      this.addEventListener("keydown", (event) => {
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        if (index < 0) return;
+        const last = buttons.length - 1;
+        const next =
+          event.key === "ArrowRight" || event.key === "ArrowDown"
+            ? index === last ? 0 : index + 1
+            : event.key === "ArrowLeft" || event.key === "ArrowUp"
+              ? index === 0 ? last : index - 1
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? last
+                  : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        buttons[next].focus();
+        applyTheme(parseTheme(buttons[next].dataset.themeValue));
+      });
+    }
+
+    sync(theme: Theme) {
+      for (const button of this.querySelectorAll<HTMLButtonElement>("[data-theme-value]")) {
+        const on = button.dataset.themeValue === theme;
+        button.setAttribute("aria-checked", String(on));
+        button.tabIndex = on ? 0 : -1;
+      }
+    }
+  }
+
+  function applyTheme(theme: Theme) {
+    document.documentElement.dataset.theme = theme === "auto" ? systemTheme() : theme;
+    localStorage.setItem(storageKey, theme === "auto" ? "" : theme);
+    // The header and the mobile menu each render a toggle; keep both in step.
+    for (const toggle of document.querySelectorAll<ThemeToggle>("freellm-theme-toggle")) {
+      toggle.sync(theme);
+    }
+  }
+
+  // Follow the OS while the choice is "System".
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (loadTheme() === "auto") applyTheme("auto");
+  });
+
+  customElements.define("freellm-theme-toggle", ThemeToggle);
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--sl-color-hairline-shade);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    transition:
+      color 120ms ease,
+      background-color 120ms ease;
+  }
+
+  button + button {
+    border-inline-start: 1px solid var(--sl-color-hairline-shade);
+  }
+
+  button:hover {
+    background-color: var(--ht-hover);
+    color: var(--sl-color-white);
+  }
+
+  button[aria-checked="true"],
+  button[aria-checked="true"]:hover {
+    background-color: var(--sl-color-white);
+    color: var(--sl-color-black);
+  }
+
+  button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+</style>

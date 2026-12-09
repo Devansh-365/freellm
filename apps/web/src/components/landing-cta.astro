@@ -1,0 +1,43 @@
+---
+import railwayLogo from "../assets/provider-logos/railway.svg?raw";
+import renderLogo from "../assets/provider-logos/render.svg?raw";
+
+// Closing call to action. One primary action (deploy), one alternative host,
+// and a quiet link for people who want to read first.
+const railway =
+  "https://railway.com/deploy/_0jAQr?referralCode=3z4ZBN&utm_medium=integration&utm_source=template&utm_campaign=generic";
+const render = "https://render.com/deploy?repo=https://github.com/Devansh-365/freellm";
+const facts = ["MIT licensed", "No credit card", "Self-hosted"];
+// The button text names the platform, so the logo is decorative.
+const icon = (svg: string) =>
+  svg
+    .replace(/<title>[^<]*<\/title>/, "")
+    .replace("<svg", '<svg aria-hidden="true" focusable="false"');
+---
+
+<section class="ht-cta" aria-labelledby="cta-title">
+  <div class="ht-frame ht-cta-grid">
+    <div class="ht-cta-copy">
+      <span class="ht-kicker">Deploy in two minutes</span>
+      <h2 id="cta-title">Worst case:<br /> you delete it.</h2>
+      <p>Two minutes to deploy, $0 to run. The decision takes longer than the setup.</p>
+      <div class="ht-hero-ctas">
+        <a href={railway} target="_blank" rel="noopener" class="ht-btn ht-btn-light ht-btn-lg">
+          <span class="ht-logo" set:html={icon(railwayLogo)} />
+          Deploy on Railway
+        </a>
+        <a href={render} target="_blank" rel="noopener" class="ht-btn ht-btn-dark ht-btn-lg">
+          <span class="ht-logo" set:html={icon(renderLogo)} />
+          Deploy to Render
+        </a>
+      </div>
+      <a href="/quickstart/" class="ht-cta-link">Or follow the quickstart to run it locally</a>
+      <ul class="ht-cta-facts">
+        {facts.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+    <div class="ht-cta-art">
+      <img src="/halftone/cta.png" alt="" width="1300" height="1100" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>

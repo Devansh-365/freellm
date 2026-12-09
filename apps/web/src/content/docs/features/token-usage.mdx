@@ -56,11 +56,11 @@ The data is **in-memory** and resets on process restart. This is acceptable beca
 
 The dashboard shows token usage in three places:
 
-- **Top metrics row.** Gateway-wide "Tokens (24h)" card with compact formatting (`1234 → "1.2K"`, `1.5M → "1.50M"`).
-- **Provider cards.** Per-provider amber "TOKENS (24H)" block showing total + `in X · out Y` breakdown.
-- **Recent requests table.** "Tokens" column showing `prompt → completion` per request.
+- **Summary band.** The gateway-wide "Tokens · 24h" figure with compact formatting (`1234 → "1.2K"`, `1.5M → "1.50M"`) and an `in X · out Y` breakdown.
+- **Providers list.** A "Tokens" column with each provider's 24-hour total.
+- **Recent requests.** Each entry shows `prompt → completion` tokens for that request.
 
-![FreeLLM dashboard with token usage metrics row and per-provider token cards](/dashboard.png)
+![FreeLLM dashboard with sample data, showing the token totals in the summary band and the providers list](/dashboard.webp)
 
 ## Streaming limitation
 

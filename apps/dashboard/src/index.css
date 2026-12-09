@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Self-hosted Geist (OFL, see /fonts/OFL.txt): a self-hosted gateway should
+   not call out to a font CDN. Same faces as the landing page and docs. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("/fonts/GeistPixel-Square.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -56,85 +82,107 @@
   --color-sidebar-accent-border: var(--sidebar-accent-border);
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
+  /* Text colours for roles the fills above cannot carry on warm black. */
+  --color-link: hsl(var(--link));
+  --color-ok: hsl(var(--ok));
+  --color-warn: hsl(var(--warn));
+
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
+  --font-pixel: var(--app-font-pixel);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Square corners everywhere, like the landing page and docs. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
 }
 
 :root {
-  --background: 228 16% 7%;
-  --foreground: 60 6% 90%;
-  --border: 225 12% 16%;
-  --input: 225 12% 16%;
-  --ring: 158 50% 46%;
+  color-scheme: light;
 
-  --card: 226 15% 10%;
-  --card-foreground: 60 6% 90%;
-  --card-border: 225 12% 16%;
+  /* Light: the landing page's paper and ink. Cards are white on a cool
+     paper ground; structure comes from 1px lines, as in dark mode. */
+  --background: 228 24% 97%;
+  --foreground: 228 11% 7%;
+  --border: 228 18% 90%;
+  --input: 228 18% 86%;
+  --ring: 233 97% 46%;
 
-  --popover: 226 15% 10%;
-  --popover-foreground: 60 6% 90%;
-  --popover-border: 225 12% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 228 11% 7%;
+  --card-border: 228 18% 90%;
 
-  --primary: 158 50% 46%;
-  --primary-foreground: 228 16% 7%;
-  --primary-border: 158 50% 46%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 228 11% 7%;
+  --popover-border: 228 18% 90%;
 
-  --secondary: 225 12% 13%;
-  --secondary-foreground: 60 6% 90%;
-  --secondary-border: 225 12% 20%;
+  --primary: 233 97% 46%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: 233 97% 46%;
 
-  --muted: 225 12% 13%;
-  --muted-foreground: 225 10% 50%;
-  --muted-border: 225 12% 20%;
+  --secondary: 228 22% 95%;
+  --secondary-foreground: 228 11% 7%;
+  --secondary-border: 228 18% 90%;
 
-  --accent: 158 50% 46%;
-  --accent-foreground: 228 16% 7%;
-  --accent-border: 158 50% 46%;
+  --muted: 228 22% 95%;
+  --muted-foreground: 228 9% 40%;
+  --muted-border: 228 18% 90%;
 
-  --destructive: 0 65% 55%;
-  --destructive-foreground: 0 0% 98%;
-  --destructive-border: 0 65% 55%;
+  --accent: 228 24% 94%;
+  --accent-foreground: 228 11% 7%;
+  --accent-border: 228 18% 86%;
 
-  --sidebar: 228 18% 8%;
-  --sidebar-foreground: 60 6% 90%;
-  --sidebar-border: 225 12% 14%;
-  --sidebar-primary: 158 50% 46%;
-  --sidebar-primary-foreground: 228 16% 7%;
-  --sidebar-accent: 225 12% 13%;
-  --sidebar-accent-foreground: 60 6% 90%;
-  --sidebar-ring: 158 50% 46%;
+  --destructive: 0 72% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: 0 72% 46%;
 
-  --chart-1: 158 50% 46%;
-  --chart-2: 225 10% 40%;
-  --chart-3: 225 10% 30%;
-  --chart-4: 225 10% 22%;
-  --chart-5: 225 10% 14%;
+  /* Blue is dark enough to be text on white (8:1). Status colours are
+     darkened to keep 4.5:1 on white cards. */
+  --link: 233 97% 46%;
+  --ok: 150 72% 27%;
+  --warn: 30 92% 34%;
 
-  --app-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --sidebar: 228 24% 97%;
+  --sidebar-foreground: 228 11% 7%;
+  --sidebar-border: 228 18% 90%;
+  --sidebar-primary: 233 97% 46%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 228 22% 95%;
+  --sidebar-accent-foreground: 228 11% 7%;
+  --sidebar-ring: 233 97% 46%;
+
+  --chart-1: 233 97% 46%;
+  --chart-2: 232 80% 70%;
+  --chart-3: 228 9% 40%;
+  --chart-4: 228 14% 75%;
+  --chart-5: 228 18% 90%;
+
+  --app-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: "JetBrains Mono", "Menlo", "Monaco", "Courier New", monospace;
-  --radius: 0.625rem;
+  --app-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --app-font-pixel: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
+  --radius: 0px;
 
-  --button-outline: rgba(255, 255, 255, 0.1);
-  --badge-outline: rgba(255, 255, 255, 0.05);
-  --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255, 255, 255, 0.04);
-  --elevate-2: rgba(255, 255, 255, 0.09);
+  --button-outline: rgba(16, 17, 20, 0.12);
+  --badge-outline: rgba(16, 17, 20, 0.06);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(16, 17, 20, 0.03);
+  --elevate-2: rgba(16, 17, 20, 0.07);
 
-  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
-  --shadow-xs: 0px 1px 3px 0px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0px 2px 4px -1px rgba(0, 0, 0, 0.3), 0px 1px 2px -1px rgba(0, 0, 0, 0.2);
-  --shadow: 0px 4px 6px -1px rgba(0, 0, 0, 0.3), 0px 2px 4px -2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0px 6px 10px -2px rgba(0, 0, 0, 0.3), 0px 3px 6px -3px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0px 10px 15px -3px rgba(0, 0, 0, 0.35), 0px 4px 6px -4px rgba(0, 0, 0, 0.2);
-  --shadow-xl: 0px 20px 25px -5px rgba(0, 0, 0, 0.35), 0px 8px 10px -6px rgba(0, 0, 0, 0.2);
-  --shadow-2xl: 0px 25px 50px -12px rgba(0, 0, 0, 0.5);
+  /* Flat surfaces; structure comes from 1px lines, not shadows. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: 0px 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0px 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-2xl: 0px 24px 56px -16px rgba(0, 0, 0, 0.7);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -169,7 +217,71 @@
 }
 
 .dark {
-  /* Dark mode is the default and only mode for this dashboard */
+  /* Warm black, the colour of the landing page's code panels. Surfaces rise
+     by getting lighter: background < card < muted. */
+  --background: 24 12% 8%;
+  --foreground: 38 21% 93%;
+  --border: 33 9% 19%;
+  --input: 33 9% 19%;
+  --ring: 232 100% 82%;
+
+  --card: 26 14% 10%;
+  --card-foreground: 38 21% 93%;
+  --card-border: 33 9% 19%;
+
+  --popover: 26 14% 11%;
+  --popover-foreground: 38 21% 93%;
+  --popover-border: 33 9% 19%;
+
+  /* Electric blue. A fill under white text (8.8:1); never text on black. */
+  --primary: 233 97% 46%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: 233 97% 46%;
+
+  --secondary: 26 11% 13%;
+  --secondary-foreground: 38 21% 93%;
+  --secondary-border: 33 9% 19%;
+
+  --muted: 26 11% 13%;
+  --muted-foreground: 32 6% 53%;
+  --muted-border: 33 9% 19%;
+
+  --accent: 26 11% 15%;
+  --accent-foreground: 38 21% 93%;
+  --accent-border: 33 9% 22%;
+
+  --destructive: 0 84% 66%;
+  --destructive-foreground: 24 12% 8%;
+  --destructive-border: 0 84% 66%;
+
+  /* Accent text on warm black (8.7:1) and the three status colours. Each
+     status keeps one meaning: ok is healthy, warn needs attention, and
+     destructive is an error. */
+  --link: 232 100% 82%;
+  --ok: 148 55% 61%;
+  --warn: 37 86% 63%;
+
+  --sidebar: 24 12% 8%;
+  --sidebar-foreground: 38 21% 93%;
+  --sidebar-border: 33 9% 19%;
+  --sidebar-primary: 233 97% 46%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 26 11% 13%;
+  --sidebar-accent-foreground: 38 21% 93%;
+  --sidebar-ring: 232 100% 82%;
+
+  --chart-1: 233 97% 46%;
+  --chart-2: 232 100% 82%;
+  --chart-3: 32 6% 53%;
+  --chart-4: 33 9% 30%;
+  --chart-5: 33 9% 19%;
+
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -178,9 +290,19 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Scrollbar styling for a terminal vibe */
+  ::selection {
+    background: rgb(4 32 232 / 0.45);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline-color: hsl(var(--ring));
+  }
+
+  /* Square scrollbar in the frame-line colour. */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -189,8 +311,7 @@
     background: hsl(var(--background));
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted));
-    border-radius: 4px;
+    background: hsl(var(--border));
   }
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground));
@@ -254,5 +375,53 @@
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after {
     inset: -1px;
+  }
+}
+
+/* Code panels stay warm black in both themes, as on the landing page. The
+   token colours are the landing's code theme
+   (apps/web/src/styles/code-theme.mjs). */
+@layer components {
+  .code-panel {
+    background: #1d1916;
+    color: #e9e9ec;
+  }
+  .code-panel ::selection {
+    background: rgb(4 32 232 / 0.45);
+    color: #fff;
+  }
+  .code-line {
+    display: inline-block;
+    min-width: 100%;
+    padding: 0 1.25rem;
+  }
+  .code-line-hl {
+    background: rgb(4 32 232 / 0.34);
+    box-shadow: inset 3px 0 0 #6f86ff;
+  }
+  .tok-comment {
+    color: #85817b;
+    font-style: italic;
+  }
+  .tok-keyword {
+    color: #8fa0ff;
+  }
+  .tok-string {
+    color: #f3c98b;
+  }
+  .tok-number {
+    color: #ffa477;
+  }
+  .tok-function {
+    color: #ffffff;
+  }
+  .tok-type {
+    color: #7fdcc0;
+  }
+  .tok-param {
+    color: #c8cff9;
+  }
+  .tok-punct {
+    color: #aaa59f;
   }
 }

@@ -60,8 +60,8 @@ function SignInScreen({ reason }: { reason: SignInReason }) {
             <span className="font-mono text-sm font-bold leading-none tracking-tight">FreeLLM</span>
           </div>
           <div className="space-y-1.5">
-            <CardTitle className="flex items-center gap-2 font-mono text-base">
-              <KeyRound className="h-4 w-4 text-primary" /> Sign in
+            <CardTitle className="flex items-center gap-2 font-pixel text-[1.5rem] font-normal">
+              <KeyRound className="h-4 w-4 text-link" /> Sign in
             </CardTitle>
             <CardDescription>{REASON_TEXT[reason]}</CardDescription>
           </div>

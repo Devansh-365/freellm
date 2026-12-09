@@ -1,11 +1,12 @@
+import { type CodeLang, highlightLines } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
 const BASE_URL = `${window.location.origin}/api/v1`;
 
-function CodeBlock({ code }: { code: string }) {
+function CopyButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = () => {
@@ -16,26 +17,56 @@ function CodeBlock({ code }: { code: string }) {
   };
 
   return (
-    <div className="relative group">
-      <button
-        type="button"
-        onClick={copy}
-        className="absolute top-3 right-3 flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer z-10"
-      >
-        {copied ? (
-          <>
-            <Check className="w-3 h-3 text-primary" /> Copied
-          </>
-        ) : (
-          <>
-            <Copy className="w-3 h-3" /> Copy
-          </>
-        )}
-      </button>
-      <pre className="overflow-x-auto p-4 pt-10 text-sm font-mono text-foreground/90 leading-relaxed">
-        <code>{code}</code>
-      </pre>
-    </div>
+    <button
+      type="button"
+      onClick={copy}
+      className="ml-auto flex items-center gap-1.5 px-4 font-mono text-xs text-[#8f8880] transition-colors duration-150 hover:text-[#e9e9ec] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#4d63ff]"
+    >
+      {copied ? (
+        <>
+          <Check className="h-3 w-3 text-[#7fdcc0]" aria-hidden="true" /> Copied
+        </>
+      ) : (
+        <>
+          <Copy className="h-3 w-3" aria-hidden="true" /> Copy
+        </>
+      )}
+    </button>
+  );
+}
+
+/** Lines that hold what you change: the base URL and the model. */
+function isKeyLine(line: string) {
+  return line.includes(BASE_URL) || /^\s*"?model"?\s*[=:]/.test(line);
+}
+
+function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
+  const source = code.split("\n");
+  const lines = highlightLines(code, lang);
+  return (
+    <pre className="code-panel overflow-x-auto py-4 font-mono text-[13px] leading-[1.75]">
+      <code>
+        {lines.map((line) => (
+          <Fragment key={line.n}>
+            <span
+              className={cn("code-line", isKeyLine(source[line.n - 1] ?? "") && "code-line-hl")}
+            >
+              {line.tokens.map((t, i) =>
+                t.kind ? (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: tokens are static and never reorder
+                  <span key={i} className={`tok-${t.kind}`}>
+                    {t.text}
+                  </span>
+                ) : (
+                  t.text
+                ),
+              )}
+            </span>
+            {"\n"}
+          </Fragment>
+        ))}
+      </code>
+    </pre>
   );
 }
 
@@ -46,20 +77,20 @@ function Section({
 }: { step: number; title: string; children: React.ReactNode }) {
   return (
     <div className="relative pl-10 md:pl-12 min-w-0">
-      <div className="absolute left-0 top-0 w-7 h-7 rounded-lg border border-primary/15 bg-primary/[0.06] flex items-center justify-center">
-        <span className="text-xs font-mono text-primary font-semibold">{step}</span>
+      <div className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center bg-primary">
+        <span className="font-pixel text-sm leading-none text-primary-foreground">{step}</span>
       </div>
-      <h2 className="text-base font-mono font-semibold mb-3 tracking-tight">{title}</h2>
+      <h2 className="mb-3 text-base font-semibold tracking-tight">{title}</h2>
       {children}
     </div>
   );
 }
 
 const tabs = [
-  { id: "python", label: "Python" },
-  { id: "typescript", label: "TypeScript" },
-  { id: "curl", label: "curl" },
-  { id: "streaming", label: "Streaming" },
+  { id: "python", label: "Python", lang: "python" },
+  { id: "typescript", label: "TypeScript", lang: "typescript" },
+  { id: "curl", label: "curl", lang: "bash" },
+  { id: "streaming", label: "Streaming", lang: "python" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -129,7 +160,7 @@ export default function Quickstart() {
   return (
     <div className="space-y-10 animate-in fade-in duration-500 min-w-0">
       <div>
-        <h1 className="text-2xl font-mono font-semibold tracking-tight">Quickstart</h1>
+        <h1 className="font-pixel text-[2.5rem] leading-none tracking-tight">Quickstart</h1>
         <p className="text-muted-foreground mt-1 text-sm">
           Point your existing OpenAI SDK at FreeLLM. No other changes needed.
         </p>
@@ -140,13 +171,13 @@ export default function Quickstart() {
           <p className="text-sm text-muted-foreground mb-3">
             All requests go to this base URL. It's fully OpenAI-compatible.
           </p>
-          <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-primary/[0.04] border border-primary/10 font-mono text-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-4 py-3.5 border border-border bg-card font-mono text-sm overflow-hidden">
             <span className="text-muted-foreground text-xs shrink-0">base_url</span>
-            <span className="text-primary font-medium truncate">{BASE_URL}</span>
+            <span className="text-link font-medium truncate">{BASE_URL}</span>
           </div>
         </Section>
 
-        <div className="w-full h-px bg-white/[0.04] ml-10 md:ml-12" />
+        <div className="ml-10 h-px bg-border md:ml-12" />
 
         <Section step={2} title="Choose a model">
           <p className="text-sm text-muted-foreground mb-3">
@@ -173,49 +204,60 @@ export default function Quickstart() {
             ].map((m) => (
               <div
                 key={m.id}
-                className="p-4 rounded-xl border border-primary/10 bg-primary/[0.03] space-y-1.5 hover:border-primary/20 transition-colors duration-150"
+                className="space-y-1.5 border border-border bg-card p-4 transition-colors duration-150 hover:border-muted-foreground/50"
               >
-                <p className="font-mono text-sm font-semibold text-primary">{m.id}</p>
+                <p className="font-mono text-sm font-semibold text-link">{m.id}</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">{m.desc}</p>
-                <p className="text-[11px] text-primary/40">{m.note}</p>
+                <p className="text-[11px] text-muted-foreground">{m.note}</p>
               </div>
             ))}
           </div>
         </Section>
 
-        <div className="w-full h-px bg-white/[0.04] ml-10 md:ml-12" />
+        <div className="ml-10 h-px bg-border md:ml-12" />
 
         <Section step={3} title="Make a request">
-          <div className="rounded-xl border border-white/[0.04] bg-[hsl(228_18%_6%)] overflow-hidden max-w-full">
-            {/* Tabs */}
-            <div className="flex border-b border-white/[0.04]">
-              {tabs.map((tab) => (
-                <button
-                  type="button"
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "px-4 py-2.5 text-xs font-mono tracking-wide transition-colors duration-150 cursor-pointer relative",
-                    activeTab === tab.id
-                      ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {tab.label}
-                  {activeTab === tab.id && (
-                    <div className="absolute bottom-0 left-2 right-2 h-[2px] bg-primary rounded-t" />
-                  )}
-                </button>
-              ))}
+          <div className="max-w-full overflow-hidden border border-[#2e2925] bg-[#1d1916]">
+            {/* Editor-style tabs, as in the landing page code panel */}
+            <div className="flex border-b border-[#2e2925] bg-[#15120f]">
+              <div role="tablist" aria-label="Language" className="flex overflow-x-auto">
+                {tabs.map((tab) => {
+                  const selected = activeTab === tab.id;
+                  return (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`tab-${tab.id}`}
+                      aria-selected={selected}
+                      aria-controls="code-panel"
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        "relative shrink-0 border-r border-[#2e2925] px-4 py-2.5 font-mono text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#4d63ff]",
+                        selected
+                          ? "bg-[#1d1916] text-[#e9e9ec] shadow-[inset_0_2px_0_#4d63ff]"
+                          : "text-[#8f8880] hover:text-[#e9e9ec]",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <CopyButton code={codeByTab[activeTab]} />
             </div>
 
-            {/* Code */}
-            <CodeBlock code={codeByTab[activeTab]} />
+            <div role="tabpanel" id="code-panel" aria-labelledby={`tab-${activeTab}`}>
+              <CodeBlock
+                code={codeByTab[activeTab]}
+                lang={tabs.find((t) => t.id === activeTab)?.lang ?? "python"}
+              />
+            </div>
           </div>
         </Section>
       </div>
 
-      <div className="p-4 rounded-xl border border-white/[0.04] bg-white/[0.02] text-sm text-muted-foreground font-mono">
+      <div className="border border-border bg-card p-4 font-mono text-sm text-muted-foreground">
         <span className="text-foreground font-medium">Note: </span>
         The Authorization header only matters when the gateway has FREELLM_API_KEY or virtual keys
         configured. Then pass one of those keys as the API key. Otherwise any string works. Provider

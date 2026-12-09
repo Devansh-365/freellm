@@ -1,13 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="alternate icon" type="image/jpeg" href="/logo.jpg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#171412" />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes.
+      (function () {
+        var pref = "system";
+        try { pref = localStorage.getItem("freellm-theme") || "system"; } catch (e) {}
+        var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
     <meta name="description" content="FreeLLM — OpenAI-compatible gateway aggregating free LLM providers with automatic failover" />
     <meta property="og:title" content="FreeLLM Dashboard" />
     <meta property="og:description" content="One endpoint, every free LLM. Automatic failover across 10 free providers, including Groq, Gemini, NVIDIA NIM, Cloudflare Workers AI, OpenRouter, and Ollama." />

@@ -9,19 +9,23 @@ interface RoutingToggleProps {
 
 export function RoutingToggle({ strategy, onToggle, disabled }: RoutingToggleProps) {
   return (
-    <div className="flex items-center gap-3 bg-card border border-white/[0.04] px-3.5 py-2.5 rounded-xl self-start sm:self-auto">
-      <span className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <ArrowRightLeft className="w-4 h-4 shrink-0" />
-        <span className="hidden sm:inline">Routing:</span>
-        <span className="text-foreground uppercase tracking-widest text-xs font-mono">
-          {strategy?.replace("_", " ")}
+    <div className="flex h-10 items-center gap-3 self-start border border-border bg-card px-3 sm:self-auto">
+      <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <label
+        htmlFor="routing-switch"
+        className="flex cursor-pointer items-center gap-3 font-mono text-[11px] uppercase tracking-[0.08em]"
+      >
+        <span className="text-muted-foreground">Routing</span>
+        <span className="min-w-[6.5rem] text-foreground">
+          {strategy?.replace("_", " ") ?? "..."}
         </span>
-      </span>
+      </label>
       <Switch
+        id="routing-switch"
         checked={strategy === "round_robin"}
         onCheckedChange={onToggle}
         disabled={disabled}
-        className="data-[state=checked]:bg-primary"
+        aria-label="Round robin routing"
       />
     </div>
   );

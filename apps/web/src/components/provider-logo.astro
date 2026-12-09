@@ -1,0 +1,41 @@
+---
+// Single-color provider logo, inlined so it takes the surrounding text color.
+// Sources and licensing: src/assets/provider-logos/NOTICE.md
+import cloudflare from "../assets/provider-logos/cloudflare.svg?raw";
+import gemini from "../assets/provider-logos/gemini.svg?raw";
+import groq from "../assets/provider-logos/groq.svg?raw";
+import kilo from "../assets/provider-logos/kilocode.svg?raw";
+import nova from "../assets/provider-logos/nova.svg?raw";
+import nvidia from "../assets/provider-logos/nvidia.svg?raw";
+import ollama from "../assets/provider-logos/ollama.svg?raw";
+import openrouter from "../assets/provider-logos/openrouter.svg?raw";
+import requesty from "../assets/provider-logos/requesty.svg?raw";
+import zai from "../assets/provider-logos/zai.svg?raw";
+
+interface Props {
+  name: string;
+  size?: string;
+}
+
+const logos: Record<string, string> = {
+  Groq: groq,
+  Gemini: gemini,
+  "NVIDIA NIM": nvidia,
+  "Cloudflare Workers AI": cloudflare,
+  "Cloudflare AI": cloudflare,
+  "Amazon Nova": nova,
+  OpenRouter: openrouter,
+  "Z.ai": zai,
+  Requesty: requesty,
+  "Kilo Gateway": kilo,
+  Ollama: ollama,
+};
+
+const { name, size = "1.25em" } = Astro.props;
+// The visible provider name already labels the logo, so hide the SVG title.
+const svg = (logos[name] ?? "")
+  .replace(/<title>[^<]*<\/title>/, "")
+  .replace("<svg", '<svg aria-hidden="true" focusable="false"');
+---
+
+{svg && <span class="ht-logo" style={`font-size: ${size}`} set:html={svg} />}

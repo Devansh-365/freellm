@@ -1,89 +1,249 @@
 ---
-// Lucide-style 24×24 SVG icons (no emojis — proper UI iconography)
-// Bento layout: first 2 cards span 6 cols (wide), rest span 4 cols (narrower)
-const features = [
-  {
-    title: "Drop-in OpenAI SDK",
-    desc: "Change one line. Your base URL. Your existing OpenAI SDK code keeps working against 10 providers.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg>`,
-  },
-  {
-    title: "Automatic failover",
-    desc: "Groq rate-limited? Your request silently routes to Cloudflare, then Gemini, then NVIDIA NIM. You stop seeing 429s.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-  },
+// Feature cards with small mock interfaces over halftone artwork from
+// /public/halftone (scripts/halftone.mjs). The numbers inside the mockups are
+// illustrative sample data, not measurements.
+const stats = [
+  { label: "Providers", value: "10" },
+  { label: "Hosted models", value: "30+" },
+  { label: "Meta-models", value: "3" },
+  { label: "Cost", value: "$0" },
+];
+
+const also = [
   {
     title: "Multi-key rotation",
-    desc: "List several keys from your own account and FreeLLM rotates across them, tracking each key separately. A 429 cools down only that key. Keys from one account share its free quota.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`,
-  },
-  {
-    title: "Token tracking",
-    desc: "Rolling 24-hour token counts per provider. Always know how much of your free budget is left.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>`,
-  },
-  {
-    title: "Circuit breakers",
-    desc: "Per-provider health tracking with three states. Failures stay contained, recovery is automatic.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
+    desc: "List several keys from your own account. FreeLLM rotates across them, and a 429 cools down only that key.",
   },
   {
     title: "Three meta-models",
-    desc: "Pick a strategy, not a provider. free-fast for speed, free-smart for reasoning, free for max uptime.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
-  },
-  {
-    title: "Real-time dashboard",
-    desc: "Built-in dashboard shows provider health, live request log, latency, and token usage at a glance.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V8"/><path d="M11 16V11"/><path d="M15 16V13"/><path d="M19 16V6"/></svg>`,
+    desc: "Pick a strategy instead of a provider: free-fast for speed, free-smart for reasoning, free for uptime.",
   },
   {
     title: "Truly $0",
-    desc: "Every provider runs on its free tier. No markup, no subscription, no surprise bills. Self-host in 2 minutes.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-  },
-  {
-    title: "Response caching",
-    desc: "Identical prompts return in ~23ms with zero provider quota burn. 9× faster than the cold path. SHA-256 keyed, LRU eviction, configurable TTL.",
-    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>`,
+    desc: "Every provider runs on its free tier. No markup, no subscription. Self-host in two minutes.",
   },
 ];
 ---
 
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">
-        <span class="eyebrow-dot"></span>
-        Built for free tiers
-      </span>
-      <h2>Everything you need to run LLMs for free</h2>
-      <p class="lead">
-        Routing, failover, caching, and observability built around the constraints of free-tier providers. Every feature solves a real free-tier problem.
+<section class="ht-section" id="features">
+  <div class="ht-frame">
+    <div class="ht-head">
+      <div>
+        <span class="ht-kicker">Built for free tiers</span>
+        <h2>Everything you need to run LLMs for free</h2>
+      </div>
+      <p>
+        Routing, failover, caching and observability, built around the limits of free-tier
+        providers. Each feature exists because a free tier needed it.
       </p>
     </div>
-    <div class="feature-grid">
-      {features.map((f) => (
-        <div class="feature-card">
-          <div class="feature-card-inner">
-            <div class="icon" set:html={f.icon} />
-            <h3>{f.title}</h3>
-            <p>{f.desc}</p>
+
+    <dl class="ht-stats">
+      {stats.map((s) => (
+        <div class="ht-stat">
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="ht-cards">
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-1.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk">
+            <div class="mk-row mk-head-on-navy">
+              <span class="mk-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m8 6-6 6 6 6M16 6l6 6-6 6" /></svg>
+              </span>
+              <span class="mk-title">OpenAI SDK</span>
+            </div>
+            <div class="mk-small" style="color: #c7cbef">Change one line:</div>
+            <div class="mk-field">
+              client = OpenAI(<br />
+              &nbsp;&nbsp;base_url=<span class="mk-hl">"localhost:3000/v1"</span>,<br />
+              )
+            </div>
+            <span class="mk-action">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z" /></svg>
+              Run request
+              <svg class="mk-cursor" width="18" height="18" viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7 3-1.5-3.5-7H19z" fill="#101114" stroke="#fff" stroke-width="1.5" /></svg>
+              <span class="mk-tag">200 · via groq</span>
+            </span>
           </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Drop-in OpenAI SDK</h3>
+          <p>Change your base URL. Existing OpenAI SDK code keeps working across 10 providers.</p>
+        </div>
+      </article>
+
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-2.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk mk-panel">
+            <div class="mk-row mk-between">
+              <span class="mk-title">model: free-fast</span>
+              <span class="mk-dim mk-small">1 request</span>
+            </div>
+            <ul class="mk-list">
+              <li>
+                <span class="mk-sq"></span>
+                <span class="mk-grow">Groq<br /><span class="mk-dim mk-small">gpt-oss-120b</span></span>
+                <span class="mk-chip">429 skipped</span>
+              </li>
+              <li>
+                <span class="mk-sq"></span>
+                <span class="mk-grow">Cloudflare<br /><span class="mk-dim mk-small">gemma-4-26b</span></span>
+                <span class="mk-chip">429 skipped</span>
+              </li>
+              <li>
+                <span class="mk-sq on"></span>
+                <span class="mk-grow">Gemini<br /><span class="mk-dim mk-small">3.5-flash-lite</span></span>
+                <span class="mk-chip dark">200 answered</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Automatic failover</h3>
+          <p>Groq rate-limited? The request moves to Cloudflare, then Gemini. You stop seeing 429s.</p>
+        </div>
+      </article>
+
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-3.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk mk-panel">
+            <div class="mk-row mk-between">
+              <span class="mk-title">Tokens, last 24 hours</span>
+              <span class="mk-dim">···</span>
+            </div>
+            <div class="mk-row" style="margin-top: 0.5rem; align-items: baseline">
+              <span class="mk-big">412K</span>
+              <span class="mk-dim mk-small">across 6 providers</span>
+            </div>
+            <div class="mk-legend mk-small mk-dim">
+              <span style="color: #c9ccd8"><span class="mk-dim">Input</span></span>
+              <span style="color: #101114"><span class="mk-dim">Output</span></span>
+            </div>
+            <div class="mk-bars">
+              <div class="mk-bar"><i style="height: 70%"></i><i style="height: 92%"></i></div>
+              <div class="mk-bar"><i style="height: 58%"></i><i style="height: 74%"></i></div>
+              <div class="mk-bar"><i style="height: 30%"></i><i style="height: 46%"></i></div>
+              <div class="mk-bar"><i style="height: 44%"></i><i style="height: 62%"></i></div>
+              <div class="mk-bar"><i style="height: 18%"></i><i style="height: 28%"></i></div>
+              <div class="mk-bar"><i style="height: 24%"></i><i style="height: 38%"></i></div>
+            </div>
+            <div class="mk-axis"><span>Groq</span><span>Gem</span><span>NIM</span><span>CF</span><span>Nova</span><span>OR</span></div>
+          </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Token tracking</h3>
+          <p>Rolling 24-hour token counts per provider, so you know how much free budget is left.</p>
+        </div>
+      </article>
+
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-4.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk mk-panel">
+            <div class="mk-row mk-between">
+              <span class="mk-mono">X-FreeLLM-Privacy</span>
+              <span class="mk-chip outline">no-training</span>
+            </div>
+            <div class="mk-small mk-dim" style="margin-top: 0.8rem">Providers for this request</div>
+            <ul class="mk-list">
+              <li>
+                <span class="mk-dot"></span>
+                <span class="mk-grow">Groq<br /><span class="mk-dim mk-small">Does not train on API data</span></span>
+                <span class="mk-chip blue">Allowed</span>
+              </li>
+              <li>
+                <span class="mk-dot"></span>
+                <span class="mk-grow">Cloudflare<br /><span class="mk-dim mk-small">Does not train on API data</span></span>
+                <span class="mk-chip blue">Allowed</span>
+              </li>
+              <li>
+                <span class="mk-dot off"></span>
+                <span class="mk-grow">Gemini, NIM and 5 more<br /><span class="mk-dim mk-small">Free tier may train</span></span>
+                <span class="mk-chip">Skipped</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Privacy routing</h3>
+          <p>Send <code>X-FreeLLM-Privacy: no-training</code> and only Groq, Cloudflare and Ollama answer.</p>
+        </div>
+      </article>
+
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-5.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk mk-panel">
+            <div class="mk-row mk-between">
+              <span class="mk-title">Provider health</span>
+              <span class="mk-dim mk-small">live</span>
+            </div>
+            <ul class="mk-list">
+              <li>
+                <span class="mk-dot"></span>
+                <span class="mk-grow">Groq</span>
+                <span class="mk-chip dark">Closed</span>
+              </li>
+              <li>
+                <span class="mk-dot half"></span>
+                <span class="mk-grow">NVIDIA NIM</span>
+                <span class="mk-chip outline">Half-open</span>
+              </li>
+              <li>
+                <span class="mk-dot off"></span>
+                <span class="mk-grow">Amazon Nova<br /><span class="mk-dim mk-small">Retry in 30s</span></span>
+                <span class="mk-chip">Open</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Circuit breakers</h3>
+          <p>Per-provider health with three states. A failing provider is skipped, then tried again.</p>
+        </div>
+      </article>
+
+      <article class="ht-card">
+        <img class="ht-card-art" src="/halftone/card-6.png" alt="" loading="lazy" decoding="async" />
+        <div class="ht-card-stage" aria-hidden="true">
+          <div class="mk mk-panel">
+            <div class="mk-row mk-between">
+              <span class="mk-title">Same prompt, twice</span>
+              <span class="mk-chip blue">Cache hit</span>
+            </div>
+            <div style="margin-top: 1rem">
+              <div class="mk-row mk-between mk-small"><span>First call, provider</span><span class="mk-mono">~210 ms</span></div>
+              <div class="mk-meter"><i style="width: 100%"></i></div>
+            </div>
+            <div style="margin-top: 0.9rem">
+              <div class="mk-row mk-between mk-small"><span>Second call, cache</span><span class="mk-mono">~23 ms</span></div>
+              <div class="mk-meter fast"><i style="width: 11%"></i></div>
+            </div>
+            <div class="mk-small mk-dim" style="margin-top: 1rem">0 provider tokens used on the second call</div>
+          </div>
+        </div>
+        <div class="ht-card-copy">
+          <h3>Response caching</h3>
+          <p>Identical prompts return in about 23 ms and use none of your provider quota.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="ht-also">
+      {also.map((a) => (
+        <div>
+          <h3>{a.title}</h3>
+          <p>{a.desc}</p>
         </div>
       ))}
     </div>
   </div>
 </section>
-
-<script>
-  // Mouse-tracking spotlight on feature cards (cheap, no framer-motion needed)
-  const cards = document.querySelectorAll<HTMLElement>(".feature-card-inner");
-  cards.forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-      card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-    });
-  });
-</script>

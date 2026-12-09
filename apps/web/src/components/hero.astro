@@ -1,54 +1,93 @@
 ---
+// Landing hero: navigation, announcement strip and headline over the
+// halftone artwork in /public/halftone/hero.png (scripts/halftone.mjs).
+import ProviderLogo from "./provider-logo.astro";
+
+const providers = [
+  "Groq",
+  "Gemini",
+  "NVIDIA NIM",
+  "Cloudflare Workers AI",
+  "Amazon Nova",
+  "OpenRouter",
+  "Z.ai",
+  "Requesty",
+  "Kilo Gateway",
+  "Ollama",
+];
+const repo = "https://github.com/Devansh-365/freellm";
 ---
 
-<section class="hero">
-  <div class="container">
-    <span class="badge">
-      <span class="badge-dot"></span>
-      v2.2.0 · 10 free providers, with free model discovery
-    </span>
-    <h1>You shouldn't need a credit card<br />to call an LLM.</h1>
-    <p class="subtitle">
-      One <span class="accent">OpenAI-compatible</span> endpoint. Ten free LLM providers.
-      One rate-limits, the next one answers. <span class="accent">30+ hosted models</span>,
-      plus any local Ollama model. All $0.
-    </p>
-    <div class="cta-row">
-      <a href="/quickstart/" class="btn btn-primary">
-        Deploy in 2 minutes
-        <span class="btn-icon-circle">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+<header class="ht-hero">
+  <div class="ht-frame">
+    <nav class="ht-nav" aria-label="Main">
+      <a href="/" class="ht-brand">
+        <span class="ht-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <path d="M3 5c6 0 7 7 10 7M3 12h10M3 19c6 0 7-7 10-7" />
+            <path d="M13 12h8" />
+            <rect x="11" y="10" width="4" height="4" fill="currentColor" stroke="none" />
           </svg>
         </span>
+        FreeLLM
       </a>
-      <a
-        href="https://github.com/Devansh-365/freellm"
-        target="_blank"
-        rel="noopener"
-        class="btn btn-secondary"
-      >
+      <div class="ht-nav-links">
+        <a href="/introduction/">Docs</a>
+        <a href="/reference/api/">API</a>
+        <a href="/reference/providers/">Providers</a>
+        <a href="/comparison/">Compare</a>
+      </div>
+      <div class="ht-nav-actions">
+        <a href="/quickstart/" class="ht-btn ht-btn-light ht-btn-sm">Deploy free</a>
+        <a href={repo} target="_blank" rel="noopener" class="ht-btn ht-btn-dark ht-btn-sm">Star on GitHub</a>
+      </div>
+    </nav>
+
+    <div class="ht-strip">
+      <div class="ht-strip-cell">
+        <span class="ht-pill">New</span>
+        <a href={`${repo}/releases/tag/v2.2.0`} target="_blank" rel="noopener">
+          v2.2.0 adds five more free providers
+        </a>
+      </div>
+      <div class="ht-strip-cell optional">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.66 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.17.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.2-1.48 3.16-1.17 3.16-1.17.62 1.59.23 2.76.11 3.05.74.8 1.18 1.82 1.18 3.07 0 4.4-2.69 5.36-5.25 5.65.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56 4.56-1.52 7.85-5.82 7.85-10.9C23.5 5.65 18.35.5 12 .5Z"/>
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.66 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.17.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.2-1.48 3.16-1.17 3.16-1.17.62 1.59.23 2.76.11 3.05.74.8 1.18 1.82 1.18 3.07 0 4.4-2.69 5.36-5.25 5.65.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56 4.56-1.52 7.85-5.82 7.85-10.9C23.5 5.65 18.35.5 12 .5Z" />
         </svg>
-        Star on GitHub
-      </a>
-    </div>
-    <div class="hero-meta">
-      <span>MIT licensed</span>
-      <span class="dot">·</span>
-      <span>No credit card</span>
-      <span class="dot">·</span>
-      <span>30+ hosted models</span>
-      <span class="dot">·</span>
-      <span>Self-hosted</span>
-    </div>
-    <div class="demo-frame">
-      <img
-        src="/dashboard-demo.gif"
-        alt="FreeLLM dashboard showing live request tracking across providers"
-        loading="eager"
-      />
+        Open source, MIT licensed, self-hosted
+      </div>
+      <div class="ht-strip-cell ht-marquee">
+        <span class="sr-only">Routes across {providers.join(", ")}.</span>
+        <div class="ht-marquee-track" aria-hidden="true">
+          <ul>{providers.map((p) => <li><ProviderLogo name={p} />{p}</li>)}</ul>
+          <ul>{providers.map((p) => <li><ProviderLogo name={p} />{p}</li>)}</ul>
+        </div>
+      </div>
     </div>
   </div>
-</section>
+
+  <div class="ht-hero-stage">
+    <img
+      class="ht-hero-art"
+      src="/halftone/hero.png"
+      alt=""
+      width="2400"
+      height="1100"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="ht-frame">
+      <div class="ht-hero-body">
+        <h1>You shouldn't need<br /> a credit card to<br /> call an LLM.</h1>
+        <p class="ht-hero-sub">
+          One OpenAI-compatible endpoint for ten free LLM providers. When one rate-limits, the
+          next one answers. 30+ hosted models, plus any local Ollama model, for $0.
+        </p>
+        <div class="ht-hero-ctas">
+          <a href="/quickstart/" class="ht-btn ht-btn-light">Deploy in 2 minutes</a>
+          <a href={repo} target="_blank" rel="noopener" class="ht-btn ht-btn-dark">Star on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

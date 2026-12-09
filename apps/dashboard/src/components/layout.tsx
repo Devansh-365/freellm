@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Activity, Box, LogOut, Terminal } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { FreeLLMLogo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Activity },
@@ -28,133 +29,104 @@ export function Layout({ children }: { children: React.ReactNode }) {
     signOut();
   };
 
-  const gatewayDot = isLoading
-    ? "bg-muted"
-    : health?.status === "ok"
-      ? "bg-primary shadow-[0_0_6px_hsl(158_50%_46%/0.6)]"
-      : "bg-destructive shadow-[0_0_6px_hsl(0_65%_55%/0.6)]";
+  const status = isLoading ? "..." : health?.status || "unk";
+  const healthy = !isLoading && health?.status === "ok";
+  // A square status light, like the provider cards. Pulses while loading.
+  const gatewayLight = isLoading
+    ? "bg-muted-foreground animate-pulse"
+    : healthy
+      ? "bg-ok"
+      : "bg-destructive";
+
+  const gatewayPill = (
+    <div
+      className="flex h-8 items-center gap-2 border border-border px-2.5 font-mono text-[11px] uppercase tracking-[0.08em]"
+      title={`Gateway health: ${status}`}
+    >
+      <span className={cn("h-2 w-2 shrink-0", gatewayLight)} aria-hidden="true" />
+      <span className="hidden text-muted-foreground sm:inline">Gateway</span>
+      <span className={healthy ? "text-ok" : "text-foreground"}>{status}</span>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col min-h-[100dvh] w-full bg-background text-foreground font-sans selection:bg-primary/30 dark overflow-x-hidden">
-      {/* ── Desktop top navigation bar ── */}
-      <header className="hidden md:block border-b border-white/[0.06] bg-sidebar/80 backdrop-blur-md relative z-20 shrink-0">
-        <div className="max-w-7xl mx-auto px-8 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <div className="flex items-center gap-2.5">
-              <FreeLLMLogo size={26} />
-              <span className="font-mono font-bold tracking-tight text-sm leading-none">
-                FreeLLM
-              </span>
-            </div>
-
-            <nav className="flex items-center gap-1">
-              {navItems.map((item) => {
-                const isActive = location === item.href;
-                return (
-                  <Link key={item.href} href={item.href}>
-                    <div
-                      className={cn(
-                        "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer",
-                        isActive
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
-                      )}
-                    >
-                      <item.icon
-                        className={cn(
-                          "w-3.5 h-3.5",
-                          isActive ? "text-primary" : "text-muted-foreground",
-                        )}
-                      />
-                      {item.label}
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-background font-sans text-foreground">
+      {/* Top bar: brand, tab cells for each page, gateway health. The frame's
+          side lines run from here to the bottom of the page. */}
+      <header className="sticky top-0 z-20 shrink-0 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-stretch border-x border-border">
+          <div className="flex items-center gap-2.5 px-4 md:px-6">
+            <FreeLLMLogo size={26} />
+            <span className="text-[15px] font-semibold tracking-tight">FreeLLM</span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.04] text-xs font-mono">
-              <div className={cn("w-2 h-2 rounded-full shrink-0 transition-colors", gatewayDot)} />
-              <span className="text-muted-foreground">Gateway</span>
-              <span className="uppercase text-[10px] tracking-widest text-foreground/70">
-                {isLoading ? "..." : health?.status || "UNK"}
-              </span>
-            </div>
+          <nav className="hidden items-stretch border-l border-border md:flex" aria-label="Pages">
+            {navItems.map((item) => {
+              const isActive = location === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2 border-r border-border px-5 font-mono text-[13px] transition-colors duration-150",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2 px-4 md:px-6">
+            {gatewayPill}
+            <ThemeToggle />
             {signedInKey && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleSignOut}
-                className="h-8 gap-1.5 rounded-lg px-3 text-xs font-mono text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+                aria-label="Sign out"
+                className="h-8 px-2.5 text-muted-foreground hover:text-foreground"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign out
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Sign out</span>
               </Button>
             )}
           </div>
         </div>
       </header>
 
-      {/* ── Mobile top bar (logo + status only, no hamburger) ── */}
-      <header className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 border-b border-white/[0.06] bg-sidebar/80 backdrop-blur-md">
-        <div className="flex items-center gap-2.5">
-          <FreeLLMLogo size={24} />
-          <span className="font-mono font-bold tracking-tight text-sm">FreeLLM</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.04] text-xs font-mono">
-            <div className={cn("w-1.5 h-1.5 rounded-full", gatewayDot)} />
-            <span className="uppercase tracking-widest text-[10px] text-foreground/70">
-              {isLoading ? "..." : health?.status || "UNK"}
-            </span>
-          </div>
-          {signedInKey && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleSignOut}
-              aria-label="Sign out"
-              className="h-7 w-7 rounded-lg text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </Button>
-          )}
-        </div>
-      </header>
-
-      {/* ── Main content area ── */}
-      <div className="flex-1 relative min-w-0">
-        {/* Grid background */}
-        <div className="fixed inset-0 bg-[linear-gradient(to_right,#64748b06_1px,transparent_1px),linear-gradient(to_bottom,#64748b06_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-        <div className="fixed inset-0 bg-gradient-to-b from-background via-background to-background/95 pointer-events-none" />
-
-        {/* Page content */}
-        <main className="relative z-10 p-4 md:px-8 md:py-8 pb-24 md:pb-8">
-          <div className="max-w-7xl mx-auto">{children}</div>
-        </main>
+      {/* Page content inside the frame */}
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col border-x border-border">
+        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">{children}</main>
       </div>
 
-      {/* ── Mobile bottom tab bar (sticky) ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.06] bg-sidebar/95 backdrop-blur-lg">
+      {/* Mobile bottom tab bar */}
+      <nav
+        className="fixed right-0 bottom-0 left-0 z-30 border-t border-border bg-background/95 backdrop-blur-lg md:hidden"
+        aria-label="Pages"
+      >
         <div className="flex pb-[env(safe-area-inset-bottom)]">
           {navItems.map((item) => {
             const isActive = location === item.href;
             return (
-              <Link key={item.href} href={item.href} className="flex-1">
-                <div
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-1 py-2.5 transition-colors relative",
-                    isActive ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-[10px] font-mono tracking-wide">{item.label}</span>
-                  {isActive && (
-                    <div className="absolute bottom-0 w-10 h-0.5 bg-primary rounded-t" />
-                  )}
-                </div>
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative flex flex-1 flex-col items-center justify-center gap-1 border-r border-border py-2.5 transition-colors last:border-r-0",
+                  isActive ? "text-link" : "text-muted-foreground",
+                )}
+              >
+                {isActive && <span className="absolute inset-x-0 top-0 h-0.5 bg-primary" />}
+                <item.icon className="h-5 w-5" aria-hidden="true" />
+                <span className="font-mono text-[10px] tracking-wide">{item.label}</span>
               </Link>
             );
           })}
