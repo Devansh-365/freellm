@@ -4,8 +4,8 @@ const listedOn = [
   { label: "Twelve Tools", href: "https://twelve.tools" },
   { label: "Dang.ai", href: "https://dang.ai" },
   { label: "ToolPilot", href: "https://www.toolpilot.ai" },
-  { label: "AITop10", href: "https://aitop10.tools" },
-  { label: "Allinai", href: "https://allinai.tools" },
+  { label: "AiTop10 Tools", href: "https://aitop10.tools/" },
+  { label: "All in AI Tools", href: "https://allinai.tools", title: "All The Best AI Tools" },
   { label: "LaunchBuck", href: "https://launchbuck.com" },
   { label: "IndieLaunch", href: "https://indielaunch.dev" },
   { label: "CodeHype", href: "https://codehype.ai" },
@@ -24,7 +24,7 @@ const listedOn = [
   { label: "GoodAITools", href: "https://goodaitools.com" },
   { label: "AI Tech Viral", href: "https://aitechviral.com" },
   { label: "ToolDirs", href: "https://tooldirs.com" },
-  { label: "Uno Directory", href: "https://uno.directory" },
+  { label: "uno directory", href: "https://uno.directory" },
   { label: "TheDevToolsList", href: "https://thedevtoolslist.com" },
   { label: "Postmake", href: "https://postmake.io" },
   { label: "SaaSDB", href: "https://saasdb.net" },
@@ -122,7 +122,7 @@ const columns = [
       <nav class="ht-footer-listed-links" aria-label="Listed on">
         <span>Listed on</span>
         {listedOn.map((d) => (
-          <a href={d.href} target="_blank" rel="noopener">{d.label}</a>
+          <a href={d.href} title={d.title} target="_blank" rel="noopener">{d.label}</a>
         ))}
       </nav>
       <div class="ht-footer-badges">
