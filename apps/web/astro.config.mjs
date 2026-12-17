@@ -3,7 +3,7 @@ import { defineConfig } from "astro/config";
 import { codeTheme } from "./src/styles/code-theme.mjs";
 
 export default defineConfig({
-  site: "https://freellm.dev",
+  site: "https://freellms.vercel.app",
   integrations: [
     starlight({
       title: "FreeLLM",
