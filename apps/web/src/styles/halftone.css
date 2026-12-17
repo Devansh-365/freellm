@@ -1395,6 +1395,15 @@ body.ht {
   gap: 1rem;
 }
 
+.ht-footer-badges a {
+  display: inline-flex;
+}
+
+.ht-footer-badges img {
+  height: 36px !important;
+  width: auto !important;
+}
+
 .ht-footer-bottom {
   display: flex;
   flex-wrap: wrap;
