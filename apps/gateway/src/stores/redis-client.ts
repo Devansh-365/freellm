@@ -25,6 +25,13 @@ function describeEnvString(value: string): {
   };
 }
 
+const DEFAULT_REDIS_TIMEOUT_MS = 3_000;
+
+function resolveRedisTimeoutMs(): number {
+  const parsed = Number.parseInt(process.env.REDIS_TIMEOUT_MS ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_REDIS_TIMEOUT_MS;
+}
+
 export function createRedisClient(): Redis {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -50,5 +57,14 @@ export function createRedisClient(): Redis {
     "Upstash Redis env as received from process.env",
   );
 
-  return new Redis({ url, token });
+  const timeoutMs = resolveRedisTimeoutMs();
+  return new Redis({
+    url,
+    token,
+    retry: {
+      retries: 1,
+      backoff: () => 150,
+    },
+    signal: () => AbortSignal.timeout(timeoutMs),
+  });
 }

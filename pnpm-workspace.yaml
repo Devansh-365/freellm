@@ -2,6 +2,10 @@ packages:
   - "apps/*"
   - "examples/*"
 
+allowBuilds:
+  "@biomejs/biome": set this to true or false
+  esbuild: set this to true or false
+
 catalog:
   "@tailwindcss/vite": "^4.1.3"
   "@tanstack/react-query": "^5.75.0"

@@ -1,4 +1,5 @@
 import type { Redis } from "@upstash/redis";
+import { logger } from "../logger.js";
 import { MemoryCacheBackend } from "./cache/memory.js";
 import type { CacheBackend } from "./cache/types.js";
 import { MemoryCircuitBreakerStore } from "./circuit-breaker/memory.js";
@@ -13,6 +14,7 @@ import type {
 } from "./identifier-limiter/types.js";
 import { MemoryRateLimiterStore } from "./rate-limiter/memory.js";
 import type { RateLimiterStore } from "./rate-limiter/types.js";
+import { RedisFallbackGuard, withStoreFallback } from "./redis-fallback.js";
 import { resolveStateBackend, type StateBackend } from "./types.js";
 import { MemoryUsageTrackerStore } from "./usage/memory.js";
 import type { UsageTrackerStore } from "./usage/types.js";
@@ -35,6 +37,7 @@ function requestLogMaxEntries(): number {
 export interface GatewayStores {
   backend: StateBackend;
   redis: Redis | null;
+  redisFallback: RedisFallbackGuard | null;
   createRateLimiter: () => RateLimiterStore;
   createCircuitBreaker: (providerId: string) => CircuitBreakerStore;
   createIdentifierLimiter: (config?: IdentifierLimiterConfig) => IdentifierLimiterStore;
@@ -52,6 +55,7 @@ function createMemoryStores(): GatewayStores {
   return {
     backend: "memory",
     redis: null,
+    redisFallback: null,
     createRateLimiter: () => new MemoryRateLimiterStore(),
     createCircuitBreaker: (_providerId: string) => new MemoryCircuitBreakerStore(),
     createIdentifierLimiter: (config) =>
@@ -98,30 +102,93 @@ export async function createStores(
   const { RedisRequestLogStore } = await import("./request-log/redis.js");
   const { RedisRoutingConfigStore } = await import("./routing-config/redis.js");
 
-  const redis = createRedisClient();
+  let redis: Redis;
+  try {
+    redis = createRedisClient();
+  } catch (err) {
+    logger.warn(
+      { err },
+      "Failed to initialize Redis client; falling back to in-memory state backend",
+    );
+    return createMemoryStores();
+  }
+
+  const fallbackGuard = new RedisFallbackGuard();
   const maxLog = requestLogMaxEntries();
   return {
     backend: "redis",
     redis,
-    createRateLimiter: () => new RedisRateLimiterStore(redis),
-    createCircuitBreaker: (providerId: string) =>
-      new RedisCircuitBreakerStore(redis, providerId),
-    createIdentifierLimiter: (config) =>
-      new RedisIdentifierLimiterStore(
-        redis,
-        config ??
-          parseIdentifierLimitEnv(
-            process.env.FREELLM_IDENTIFIER_LIMIT,
-            Number.parseInt(process.env.FREELLM_IDENTIFIER_MAX_BUCKETS ?? "10000", 10),
-          ),
+    redisFallback: fallbackGuard,
+    createRateLimiter: () =>
+      withStoreFallback<RateLimiterStore>(
+        "rateLimiter",
+        new RedisRateLimiterStore(redis),
+        new MemoryRateLimiterStore(),
+        fallbackGuard,
       ),
-    cacheBackend: new RedisCacheBackend(redis),
-    usageTracker: new RedisUsageTrackerStore(redis),
-    vkCounters: new RedisVirtualKeyCounterStore(redis),
-    providerDisable: new RedisProviderDisableStore(redis),
-    requestMetrics: new RedisRequestMetricsStore(redis),
-    requestLogStore: new RedisRequestLogStore(redis, maxLog),
-    routingConfig: new RedisRoutingConfigStore(redis),
+    createCircuitBreaker: (providerId: string) =>
+      withStoreFallback<CircuitBreakerStore>(
+        `circuitBreaker:${providerId}`,
+        new RedisCircuitBreakerStore(redis, providerId),
+        new MemoryCircuitBreakerStore(),
+        fallbackGuard,
+      ),
+    createIdentifierLimiter: (config) => {
+      const resolvedConfig =
+        config ??
+        parseIdentifierLimitEnv(
+          process.env.FREELLM_IDENTIFIER_LIMIT,
+          Number.parseInt(process.env.FREELLM_IDENTIFIER_MAX_BUCKETS ?? "10000", 10),
+        );
+      return withStoreFallback<IdentifierLimiterStore>(
+        "identifierLimiter",
+        new RedisIdentifierLimiterStore(redis, resolvedConfig),
+        new MemoryIdentifierLimiterStore(resolvedConfig),
+        fallbackGuard,
+      );
+    },
+    cacheBackend: withStoreFallback<CacheBackend>(
+      "cache",
+      new RedisCacheBackend(redis),
+      new MemoryCacheBackend(),
+      fallbackGuard,
+    ),
+    usageTracker: withStoreFallback<UsageTrackerStore>(
+      "usageTracker",
+      new RedisUsageTrackerStore(redis),
+      new MemoryUsageTrackerStore(),
+      fallbackGuard,
+    ),
+    vkCounters: withStoreFallback<VirtualKeyCounterStore>(
+      "vkCounters",
+      new RedisVirtualKeyCounterStore(redis),
+      new MemoryVirtualKeyCounterStore(),
+      fallbackGuard,
+    ),
+    providerDisable: withStoreFallback<ProviderDisableStore>(
+      "providerDisable",
+      new RedisProviderDisableStore(redis),
+      new MemoryProviderDisableStore(),
+      fallbackGuard,
+    ),
+    requestMetrics: withStoreFallback<RequestMetricsStore>(
+      "requestMetrics",
+      new RedisRequestMetricsStore(redis),
+      new MemoryRequestMetricsStore(),
+      fallbackGuard,
+    ),
+    requestLogStore: withStoreFallback<RequestLogStore>(
+      "requestLog",
+      new RedisRequestLogStore(redis, maxLog),
+      new MemoryRequestLogStore(maxLog),
+      fallbackGuard,
+    ),
+    routingConfig: withStoreFallback<RoutingConfigStore>(
+      "routingConfig",
+      new RedisRoutingConfigStore(redis),
+      new MemoryRoutingConfigStore(),
+      fallbackGuard,
+    ),
   };
 }
 

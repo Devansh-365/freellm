@@ -3,6 +3,7 @@ import { VirtualKeysError, initVirtualKeys } from "./features/virtual-keys.js";
 import { logger } from "./logger.js";
 import { bootstrapRouting } from "./routing/index.js";
 import { PROVIDER_PRIVACY, daysSinceVerified } from "./routing/privacy.js";
+import { getStores } from "./stores/create-stores.js";
 import { resolveStateBackend } from "./stores/types.js";
 
 /**
@@ -10,9 +11,16 @@ import { resolveStateBackend } from "./stores/types.js";
  * Initializes state backend, then virtual keys (which may use Redis counters).
  */
 export async function bootGateway(): Promise<void> {
-  const backend = resolveStateBackend();
+  const requestedBackend = resolveStateBackend();
   await bootstrapRouting(true);
-  logger.info({ backend }, "state backend ready");
+  const backend = getStores().backend;
+  logger.info(
+    {
+      backend,
+      ...(backend !== requestedBackend ? { requestedBackend } : {}),
+    },
+    "state backend ready",
+  );
 
   if (process.env.NODE_ENV === "production" && !process.env.FREELLM_API_KEY) {
     logger.warn(
