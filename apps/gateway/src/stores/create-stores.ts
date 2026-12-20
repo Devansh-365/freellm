@@ -17,6 +17,7 @@ import type { ProviderDisableStore } from "./provider-disable/types.js";
 import { MemoryRateLimiterStore } from "./rate-limiter/memory.js";
 import type { RateLimiterStore } from "./rate-limiter/types.js";
 import { RedisFallbackGuard, withStoreFallback } from "./redis-fallback.js";
+import { RedisFallbackGuard, withStoreFallback } from "./redis-fallback.js";
 import { MemoryRequestLogStore } from "./request-log/memory.js";
 import type { RequestLogStore } from "./request-log/types.js";
 import { MemoryRequestMetricsStore } from "./request-metrics/memory.js";
