@@ -325,10 +325,7 @@ describe("createStores and bootGateway Redis resilience", () => {
   it("boots without throwing and warns when Redis is unreachable over the network", async () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
     vi.spyOn(logger, "info").mockImplementation(() => {});
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockRejectedValue(new TypeError("fetch failed: ECONNREFUSED")),
-    );
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed: ECONNREFUSED")));
 
     process.env.FREELLM_STATE_BACKEND = "redis";
     process.env.UPSTASH_REDIS_REST_URL = "https://unreachable.upstash.invalid";
